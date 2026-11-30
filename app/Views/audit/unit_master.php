@@ -28,12 +28,16 @@
 
     .audit-unit-card {
         border: 1px solid var(--bs-border-color);
-        border-radius: 12px;
+        border-top: 3px solid var(--bs-success);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
         overflow: hidden;
     }
 
     .audit-unit-card .card-header {
         background: var(--bs-body-bg);
+        border-bottom: 1px solid var(--bs-border-color);
+        padding: .85rem 1rem;
     }
 
     .audit-unit-table thead th {
@@ -54,34 +58,71 @@
         background: rgba(108, 117, 125, 0.045);
     }
 
-    .audit-unit-table .form-control {
-        max-width: 110px;
+    .audit-unit-table td {
+        font-size: .86rem;
     }
 
-    @media (min-width: 1200px) {
-        .audit-unit-content {
-            max-width: 1250px;
-        }
+    .audit-unit-line-label {
+        display: inline-block;
+        padding: .32rem .6rem;
+        border-radius: 7px;
+        background: var(--bs-success-bg-subtle);
+        color: var(--bs-success-text-emphasis);
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .audit-unit-line-form {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .audit-unit-line-form .form-control {
+        width: 105px;
+        flex: 0 0 105px;
+    }
+
+    .audit-unit-line-form .btn { white-space: nowrap; }
+    .audit-unit-table tr.audit-unit-updated td {
+        background: var(--bs-success-bg-subtle) !important;
+    }
+    .audit-unit-table .form-control:focus,
+    #audit-unit-bulk-form .form-control:focus {
+        border-color: var(--bs-success);
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .12);
+    }
+    @media (max-width: 575.98px) {
+        .audit-unit-search { width: 100% !important; }
+        .audit-unit-line-form { justify-content: flex-start; }
     }
 </style>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
+<?php $updatedLine = (int) (session()->getFlashdata('updated_line') ?? 0); ?>
 
 <div class="app-content-header">
     <div class="container-fluid">
-        <div class="row align-items-center">
-            <div class="col">
-                <div class="text-secondary small text-uppercase fw-semibold">Settings · Audit Andon</div>
-                <h1 class="mb-0 fs-3">MASTER BUTTON AUDIT</h1>
-                <div class="small text-secondary">Atur jumlah button untuk setiap line sesuai kondisi aktual.</div>
+        <div class="row align-items-center g-2">
+            <div class="col-md-8">
+                <div class="text-secondary small text-uppercase fw-semibold">Audit Andon / Master Data</div>
+                <h1 class="mb-1 fs-3">MASTER UNIT AUDIT</h1>
+                <div class="small text-secondary">Kelola jumlah button per line untuk sesi audit berikutnya.</div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="<?= base_url('audit-andon') ?>" class="btn btn-outline-secondary btn-sm fw-bold">
+                    <i class="fa-solid fa-arrow-left me-1"></i> DAFTAR AUDIT
+                </a>
             </div>
         </div>
     </div>
 </div>
 
 <div class="app-content">
-    <div class="container-fluid audit-unit-content">
+    <div class="container-fluid">
 
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success shadow-sm"><?= esc(session()->getFlashdata('success')) ?></div>
@@ -106,14 +147,14 @@
         </div>
 
         <div class="card audit-unit-card shadow-sm mb-3">
-            <div class="card-header py-3">
-                <h3 class="card-title fw-bold mb-1">ATUR JUMLAH BUTTON</h3>
+            <div class="card-header">
+                <h2 class="h6 fw-bold mb-0">Pengaturan Massal</h2>
                 <div class="small text-secondary mt-1">
-                    Bisa mengatur satu line atau rentang beberapa line sekaligus. Contoh: LINE 1–33 masing-masing 17 button.
+                    Atur beberapa line sekaligus, misalnya LINE 1–33 masing-masing 17 button.
                 </div>
             </div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('audit-andon/master-button/simpan') ?>" id="audit-unit-bulk-form">
+                <form method="post" action="<?= base_url('audit-andon/master-button/simpan') ?>" id="audit-unit-bulk-form" data-audit-unit-form="bulk">
                     <?= csrf_field() ?>
                     <div class="row g-3 align-items-end">
                         <div class="col-6 col-md-3">
@@ -147,54 +188,67 @@
         </div>
 
         <div class="card audit-unit-card shadow-sm">
-            <div class="card-header py-3">
-                <h3 class="card-title fw-bold mb-0">DAFTAR JUMLAH BUTTON PER LINE</h3>
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">Daftar Button per Line</h2>
+                    <div class="small text-secondary mt-1">Ubah jumlah button pada satu line lewat tombol Simpan di baris yang sama.</div>
+                </div>
+                <div class="input-group input-group-sm audit-unit-search" style="width: 260px">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="search" class="form-control" id="audit-unit-search" placeholder="Cari nomor line..." aria-label="Cari nomor line">
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 audit-unit-table">
                         <thead>
                             <tr>
-                                <th class="ps-3" style="width: 90px;">LINE</th>
+                                <th class="ps-3" style="width: 140px;">LINE</th>
                                 <th>JUMLAH BUTTON SAAT INI</th>
-                                <th style="width: 190px;">ATUR JUMLAH</th>
-                                <th class="text-end pe-3" style="width: 130px;">AKSI</th>
+                                <th class="text-end pe-3" style="width: 320px;">PERBARUI JUMLAH</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($lines)): ?>
                                 <tr>
-                                    <td colspan="4" class="text-center text-secondary py-4">
-                                        Belum ada master button. Gunakan form di atas untuk membuatnya.
+                                    <td colspan="3" class="text-center text-secondary py-4">
+                                        Belum ada master button. Gunakan pengaturan massal untuk menambahnya.
                                     </td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($lines as $row): ?>
-                                    <tr>
-                                        <td class="ps-3 fw-bold">LINE <?= (int) $row['line'] ?></td>
-                                        <td>
-                                            <span class="badge text-bg-primary"><?= (int) $row['total'] ?> BUTTON</span>
+                                    <tr class="audit-unit-row<?= $updatedLine === (int) $row['line'] ? ' audit-unit-updated' : '' ?>"
+                                        data-line="<?= (int) $row['line'] ?>">
+                                        <td class="ps-3">
+                                            <span class="audit-unit-line-label">LINE <?= (int) $row['line'] ?></span>
                                         </td>
                                         <td>
+                                            <span class="badge text-bg-success"><?= (int) $row['total'] ?> BUTTON</span>
+                                        </td>
+                                        <td class="pe-3">
+                                            <!-- Input dan tombol berada dalam satu form; tidak bergantung atribut form lintas sel. -->
                                             <form method="post"
                                                   action="<?= base_url('audit-andon/master-button/simpan') ?>"
                                                   id="audit-unit-line-<?= (int) $row['line'] ?>"
-                                                  class="d-flex align-items-center gap-2">
+                                                  class="audit-unit-line-form"
+                                                  data-audit-unit-form="line">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="line_from" value="<?= (int) $row['line'] ?>">
                                                 <input type="hidden" name="line_to" value="<?= (int) $row['line'] ?>">
                                                 <input type="number" name="button_count" class="form-control form-control-sm"
-                                                       min="1" max="200" value="<?= (int) $row['total'] ?>" required>
+                                                       min="1" max="200" step="1"
+                                                       value="<?= (int) $row['total'] ?>"
+                                                       aria-label="Jumlah button LINE <?= (int) $row['line'] ?>" required>
+                                                <button type="submit" class="btn btn-outline-success btn-sm fw-bold">
+                                                    <i class="fa-solid fa-floppy-disk me-1"></i> SIMPAN
+                                                </button>
                                             </form>
-                                        </td>
-                                        <td class="text-end pe-3">
-                                            <button type="submit" form="audit-unit-line-<?= (int) $row['line'] ?>"
-                                                    class="btn btn-outline-success btn-sm fw-bold">
-                                                <i class="fa-solid fa-check me-1"></i> SIMPAN
-                                            </button>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
+                                <tr id="audit-unit-search-empty" class="d-none">
+                                    <td colspan="3" class="text-center text-secondary py-4">Nomor line tidak ditemukan.</td>
+                                </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -213,15 +267,22 @@
 <?= $this->section('scripts') ?>
 <script>
 (function () {
-    const forms = document.querySelectorAll('#audit-unit-bulk-form, [id^="audit-unit-line-"]');
+    const forms = document.querySelectorAll('form[data-audit-unit-form]');
 
     forms.forEach(function (form) {
         form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.reportValidity();
+                return;
+            }
             const lineFrom = Number(form.querySelector('[name="line_from"]').value);
             const lineTo = Number(form.querySelector('[name="line_to"]').value);
             const count = Number(form.querySelector('[name="button_count"]').value);
 
-            if (lineFrom < 1 || lineTo < lineFrom || lineTo - lineFrom + 1 > 100 || count < 1 || count > 200) {
+            if (!Number.isInteger(lineFrom) || !Number.isInteger(lineTo) || !Number.isInteger(count) ||
+                lineFrom < 1 || lineTo > 999 || lineTo < lineFrom ||
+                lineTo - lineFrom + 1 > 100 || count < 1 || count > 200) {
                 event.preventDefault();
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
@@ -238,10 +299,18 @@
             const lineText = lineFrom === lineTo
                 ? 'LINE ' + lineFrom
                 : 'LINE ' + lineFrom + ' sampai ' + lineTo;
+            const submitForm = function () {
+                const button = form.querySelector('button[type="submit"]');
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> MENYIMPAN';
+                }
+                HTMLFormElement.prototype.submit.call(form);
+            };
             const message = 'Atur ' + lineText + ' menjadi ' + count + ' button per line?';
 
             if (typeof Swal === 'undefined') {
-                if (window.confirm(message)) form.submit();
+                if (window.confirm(message)) submitForm();
                 return;
             }
 
@@ -255,10 +324,27 @@
                 confirmButtonText: 'Ya, Simpan',
                 cancelButtonText: 'Batal'
             }).then(function (result) {
-                if (result.isConfirmed) form.submit();
+                if (result.isConfirmed) submitForm();
             });
         });
     });
+
+    // Filter client-side: hanya tampilan, tidak mengubah data atau form.
+    const searchInput = document.getElementById('audit-unit-search');
+    if (searchInput) {
+        const rows = Array.from(document.querySelectorAll('.audit-unit-row'));
+        const emptyRow = document.getElementById('audit-unit-search-empty');
+        searchInput.addEventListener('input', function () {
+            const q = searchInput.value.trim().toLowerCase().replace(/^line\\s*/, '');
+            let visible = 0;
+            rows.forEach(function (row) {
+                const match = q === '' || String(row.dataset.line).includes(q);
+                row.classList.toggle('d-none', !match);
+                if (match) visible++;
+            });
+            if (emptyRow) emptyRow.classList.toggle('d-none', visible !== 0);
+        });
+    }
 })();
 </script>
 <?= $this->endSection() ?>
