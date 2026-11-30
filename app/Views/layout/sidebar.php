@@ -284,6 +284,73 @@ $masterMenus = [
     body.sidebar-mini.sidebar-collapse #navigation > .nav-item > .nav-link > .nav-icon {
         margin: 0 !important;
     }
+    /* Hide label width and all nested list markup inside the compact icon rail. */
+    body.sidebar-mini.sidebar-collapse #navigation > .nav-item > .nav-link > p {
+        display: none !important;
+    }
+    body.sidebar-mini.sidebar-collapse #navigation > .nav-item:has(.is-current-page) > .nav-link {
+        background: rgba(37, 211, 102, .19) !important;
+        color: #eafff0 !important;
+        box-shadow: inset 0 0 0 1px rgba(37, 211, 102, .23);
+    }
+    body.sidebar-mini.sidebar-collapse #navigation > .nav-item:has(.is-current-page) > .nav-link > .nav-icon {
+        color: #69eaa0 !important;
+    }
+}
+
+.sidebar-rail-flyout[hidden] { display: none !important; }
+.sidebar-rail-flyout {
+    position: fixed;
+    z-index: 1070;
+    width: min(270px, calc(100vw - 92px));
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    border: 1px solid rgba(88, 166, 119, .32);
+    border-radius: 12px;
+    background: #26342d;
+    color: #effff4;
+    padding: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .30);
+}
+.sidebar-rail-flyout-title {
+    padding: 9px 11px 11px;
+    font-size: .87rem;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, .11);
+    margin-bottom: 6px;
+}
+.sidebar-rail-flyout-group {
+    padding: 11px 10px 4px;
+    color: #a9c6b4;
+    text-transform: uppercase;
+    font-size: .67rem;
+    font-weight: 700;
+    letter-spacing: .055em;
+}
+.sidebar-rail-flyout-link {
+    display: block;
+    width: 100%;
+    padding: 9px 11px;
+    color: #e0eee4;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: .82rem;
+}
+.sidebar-rail-flyout-link.is-nested {
+    padding-left: 19px;
+    font-size: .8rem;
+}
+.sidebar-rail-flyout-link:hover,
+.sidebar-rail-flyout-link:focus-visible {
+    background: rgba(37, 211, 102, .14);
+    color: #f2fff6;
+    outline: none;
+}
+.sidebar-rail-flyout-link.is-active {
+    background: rgba(37, 211, 102, .22);
+    color: #f2fff6;
+    font-weight: 650;
+    border-left: 3px solid #25d366;
 }
 
 /* Hanya halaman tujuan yang memiliki highlight hijau dan indikator kiri. */
@@ -371,6 +438,120 @@ $masterMenus = [
     }
     nav.addEventListener('expanded.lte.treeview', remember);
     nav.addEventListener('collapsed.lte.treeview', remember);
+
+    // Desktop collapsed mode: keep the sidebar compact and open submenu in a
+    // small floating panel next to the clicked module icon.
+    // This avoids showing "orphan" submenu dots in the icon-only sidebar.
+    const panel = document.createElement('div');
+    panel.className = 'sidebar-rail-flyout';
+    panel.id = 'sidebar-rail-flyout';
+    panel.hidden = true;
+    panel.setAttribute('role', 'navigation');
+    panel.setAttribute('aria-label', 'Submenu');
+    document.body.appendChild(panel);
+
+    let activeRailLink = null;
+    const isCompact = () =>
+        document.body.classList.contains('sidebar-collapse') &&
+        window.matchMedia('(min-width: 992px)').matches;
+
+    function directChild(item, selector) {
+        return item.querySelector(':scope > ' + selector);
+    }
+
+    function itemLabel(link) {
+        const paragraph = link && directChild(link, 'p');
+        if (!paragraph) return (link?.textContent || '').trim();
+        return Array.from(paragraph.childNodes)
+            .filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent.trim())
+            .join(' ').trim();
+    }
+
+    function closeRailPanel() {
+        panel.hidden = true;
+        panel.replaceChildren();
+        activeRailLink = null;
+    }
+
+    function renderRailItems(list, level) {
+        Array.from(list.children).forEach(function (item) {
+            if (!item.classList.contains('nav-item')) return;
+            const sourceLink = directChild(item, 'a.nav-link');
+            if (!sourceLink) return;
+            const childList = directChild(item, 'ul.nav-treeview');
+            const label = itemLabel(sourceLink);
+            if (childList) {
+                const section = document.createElement('div');
+                section.className = 'sidebar-rail-flyout-group';
+                section.textContent = label;
+                panel.appendChild(section);
+                renderRailItems(childList, level + 1);
+            } else {
+                const link = document.createElement('a');
+                link.className = 'sidebar-rail-flyout-link' + (level > 0 ? ' is-nested' : '');
+                if (sourceLink.classList.contains('is-current-page')) {
+                    link.classList.add('is-active');
+                    link.setAttribute('aria-current', 'page');
+                }
+                link.href = sourceLink.href;
+                link.textContent = label;
+                panel.appendChild(link);
+            }
+        });
+    }
+
+    nav.addEventListener('click', function (event) {
+        if (!isCompact() || !(event.target instanceof Element)) return;
+        const rootLink = event.target.closest('#navigation > .nav-item > a.nav-link');
+        if (!rootLink || !nav.contains(rootLink)) return;
+
+        // Prevent AdminLTE treeview from toggling a hidden submenu behind the rail.
+        event.preventDefault();
+        event.stopPropagation();
+        if (activeRailLink === rootLink && !panel.hidden) {
+            closeRailPanel();
+            return;
+        }
+
+        const rootItem = rootLink.closest('li.nav-item');
+        const list = rootItem && directChild(rootItem, 'ul.nav-treeview');
+        if (!list) return;
+
+        if (window.bootstrap?.Tooltip) {
+            bootstrap.Tooltip.getInstance(rootLink)?.hide();
+        }
+        panel.replaceChildren();
+        const heading = document.createElement('div');
+        heading.className = 'sidebar-rail-flyout-title';
+        heading.textContent = itemLabel(rootLink);
+        panel.appendChild(heading);
+        renderRailItems(list, 0);
+        panel.setAttribute('aria-label', 'Submenu ' + heading.textContent);
+        panel.hidden = false;
+        activeRailLink = rootLink;
+
+        const sidebar = document.querySelector('.app-sidebar');
+        const rightEdge = sidebar ? sidebar.getBoundingClientRect().right : 74;
+        panel.style.left = Math.ceil(rightEdge + 8) + 'px';
+        panel.style.top = Math.max(12, Math.min(
+            rootLink.getBoundingClientRect().top,
+            window.innerHeight - panel.offsetHeight - 12
+        )) + 'px';
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!panel.hidden && !panel.contains(event.target)) closeRailPanel();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !panel.hidden) {
+            const returnFocus = activeRailLink;
+            closeRailPanel();
+            returnFocus?.focus();
+        }
+    });
+    window.addEventListener('resize', closeRailPanel);
+    document.addEventListener('opened.lte.push-menu', closeRailPanel);
 
     // Tooltip uses Bootstrap's existing bundle; attach to body so it remains
     // visible even when the sidebar is collapsed or scrollable.
