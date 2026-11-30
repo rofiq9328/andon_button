@@ -46,12 +46,12 @@ $inventoryOpen = $isPath('pendataan', true);
 $userOpen = $isPath('users', true);
 
 $masterMenus = [
-    ['path' => 'pendataan/master/factory', 'label' => 'Factory'],
-    ['path' => 'pendataan/master/area', 'label' => 'Area'],
-    ['path' => 'pendataan/master/kategori', 'label' => 'Kategori Barang'],
-    ['path' => 'pendataan/master/satuan', 'label' => 'Satuan'],
-    ['path' => 'pendataan/master/barang', 'label' => 'Barang'],
-    ['path' => 'pendataan/master/kebutuhan-area', 'label' => 'Kebutuhan Area'],
+    ['path' => 'pendataan/master/factory', 'label' => 'Factory', 'icon' => 'bi-building'],
+    ['path' => 'pendataan/master/area', 'label' => 'Area', 'icon' => 'bi-diagram-3'],
+    ['path' => 'pendataan/master/kategori', 'label' => 'Kategori Barang', 'icon' => 'bi-tags'],
+    ['path' => 'pendataan/master/satuan', 'label' => 'Satuan', 'icon' => 'bi-rulers'],
+    ['path' => 'pendataan/master/barang', 'label' => 'Barang', 'icon' => 'bi-box-seam'],
+    ['path' => 'pendataan/master/kebutuhan-area', 'label' => 'Kebutuhan Area', 'icon' => 'bi-clipboard-check'],
 ];
 ?>
 <div class="sidebar-brand">
@@ -73,13 +73,13 @@ $masterMenus = [
                 <ul class="nav nav-treeview">
                     <li class="nav-item">
                         <a href="<?= base_url('andon') ?>" class="nav-link <?= $andonDashboard ? 'active is-current-page' : '' ?>" <?= $andonDashboard ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Dashboard Andon</p>
+                            <i class="nav-icon bi bi-speedometer2 sidebar-subicon"></i><p>Dashboard Andon</p>
                         </a>
                     </li>
                     <?php if ($isAdmin): ?>
                     <li class="nav-item">
                         <a href="<?= base_url('andon/update-button') ?>" class="nav-link <?= $andonMaster ? 'active is-current-page' : '' ?>" <?= $andonMaster ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Master Button ID</p>
+                            <i class="nav-icon bi bi-upc-scan sidebar-subicon"></i><p>Master Button ID</p>
                         </a>
                     </li>
                     <?php endif; ?>
@@ -96,30 +96,30 @@ $masterMenus = [
                 <ul class="nav nav-treeview">
                     <li class="nav-item">
                         <a href="<?= base_url('audit-andon') ?>" class="nav-link <?= $auditIndex ? 'active is-current-page' : '' ?>" <?= $auditIndex ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Daftar Audit</p>
+                            <i class="nav-icon bi bi-list-check sidebar-subicon"></i><p>Daftar Audit</p>
                         </a>
                     </li>
                     <?php if (!$isAdmin): ?>
                     <li class="nav-item">
                         <a href="<?= base_url('audit-andon/isi') ?>" class="nav-link <?= $auditForm ? 'active is-current-page' : '' ?>" <?= $auditForm ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Form Input Audit</p>
+                            <i class="nav-icon bi bi-pencil-square sidebar-subicon"></i><p>Form Input Audit</p>
                         </a>
                     </li>
                     <?php endif; ?>
                     <?php if ($isAdmin): ?>
                     <li class="nav-item">
                         <a href="<?= base_url('audit-andon/penugasan') ?>" class="nav-link <?= $auditAssignment ? 'active is-current-page' : '' ?>" <?= $auditAssignment ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Penugasan PIC</p>
+                            <i class="nav-icon bi bi-person-check sidebar-subicon"></i><p>Penugasan PIC</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="<?= base_url('audit-andon/master-button') ?>" class="nav-link <?= $auditMaster ? 'active is-current-page' : '' ?>" <?= $auditMaster ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Master Unit Audit</p>
+                            <i class="nav-icon bi bi-sliders sidebar-subicon"></i><p>Master Unit Audit</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="<?= base_url('audit-andon/export') ?>" class="nav-link <?= $auditExport ? 'active is-current-page' : '' ?>" <?= $auditExport ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Export Hasil Audit</p>
+                            <i class="nav-icon bi bi-file-earmark-excel sidebar-subicon"></i><p>Export Hasil Audit</p>
                         </a>
                     </li>
                     <?php endif; ?>
@@ -137,19 +137,19 @@ $masterMenus = [
                 <ul class="nav nav-treeview">
                     <li class="nav-item">
                         <a href="<?= base_url('pendataan') ?>" class="nav-link <?= $inventoryDashboard ? 'active is-current-page' : '' ?>" <?= $inventoryDashboard ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Dashboard Inventori</p>
+                            <i class="nav-icon bi bi-grid sidebar-subicon"></i><p>Dashboard Inventori</p>
                         </a>
                     </li>
                     <li class="nav-item <?= $inventoryMaster ? 'menu-open' : '' ?>" data-menu-id="master-inventori">
                         <a href="#" class="nav-link <?= $inventoryMaster ? 'active' : '' ?>">
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i>
+                            <i class="nav-icon bi bi-database sidebar-subicon"></i>
                             <p>Master Data <i class="nav-arrow bi bi-chevron-right"></i></p>
                         </a>
                         <ul class="nav nav-treeview">
                             <?php foreach ($masterMenus as $menu): ?>
                             <li class="nav-item">
                                 <a href="<?= base_url($menu['path']) ?>" class="nav-link <?= $isPath($menu['path'], true) ? 'active is-current-page' : '' ?>" <?= $isPath($menu['path'], true) ? 'aria-current="page"' : '' ?>>
-                                    <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p><?= esc($menu['label']) ?></p>
+                                    <i class="nav-icon bi <?= esc($menu['icon']) ?> sidebar-subicon"></i><p><?= esc($menu['label']) ?></p>
                                 </a>
                             </li>
                             <?php endforeach; ?>
@@ -157,17 +157,17 @@ $masterMenus = [
                     </li>
                     <li class="nav-item">
                         <a href="<?= base_url('pendataan/transaksi') ?>" class="nav-link <?= $inventoryTransaction ? 'active is-current-page' : '' ?>" <?= $inventoryTransaction ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Transaksi Barang</p>
+                            <i class="nav-icon bi bi-arrow-left-right sidebar-subicon"></i><p>Transaksi Barang</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="<?= base_url('pendataan/saldo') ?>" class="nav-link <?= $inventoryStock ? 'active is-current-page' : '' ?>" <?= $inventoryStock ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Stok Barang</p>
+                            <i class="nav-icon bi bi-boxes sidebar-subicon"></i><p>Stok Barang</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="<?= base_url('pendataan/laporan') ?>" class="nav-link <?= $inventoryReport ? 'active is-current-page' : '' ?>" <?= $inventoryReport ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Laporan Inventori</p>
+                            <i class="nav-icon bi bi-bar-chart sidebar-subicon"></i><p>Laporan Inventori</p>
                         </a>
                     </li>
                 </ul>
@@ -184,7 +184,7 @@ $masterMenus = [
                 <ul class="nav nav-treeview">
                     <li class="nav-item">
                         <a href="<?= base_url('users') ?>" class="nav-link <?= $userOpen ? 'active is-current-page' : '' ?>" <?= $userOpen ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-circle-fill sidebar-subicon"></i><p>Kelola User</p>
+                            <i class="nav-icon bi bi-person-gear sidebar-subicon"></i><p>Kelola User</p>
                         </a>
                     </li>
                 </ul>
@@ -295,23 +295,23 @@ $masterMenus = [
         display: block !important;
     }
 
-    /* Semua submenu menggunakan ikon bulat yang seragam, tetap rata tengah. */
+    /* Ikon submenu berbeda per halaman; kecil dan rata tengah. */
     body.sidebar-mini.sidebar-collapse #navigation .nav-treeview a.nav-link {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 34px !important;
+        width: 35px !important;
         height: 34px;
         min-height: 34px;
         margin: 3px auto !important;
         padding: 0 !important;
-        border-radius: 50%;
+        border-radius: 8px;
     }
     body.sidebar-mini.sidebar-collapse #navigation .nav-treeview .sidebar-subicon {
         display: inline-flex !important;
         align-items: center;
         justify-content: center;
-        font-size: .6rem !important;
+        font-size: .87rem !important;
         width: 20px;
         min-width: 20px;
         margin: 0 !important;
@@ -323,10 +323,9 @@ $masterMenus = [
         min-height: 30px;
         margin-top: 2px !important;
         margin-bottom: 2px !important;
-        border-radius: 50%;
     }
     body.sidebar-mini.sidebar-collapse #navigation .nav-treeview .nav-treeview .sidebar-subicon {
-        font-size: .52rem !important;
+        font-size: .77rem !important;
     }
     body.sidebar-mini.sidebar-collapse #navigation > .nav-item:has(.is-current-page) > .nav-link {
         background: rgba(37, 211, 102, .19) !important;
@@ -338,11 +337,6 @@ $masterMenus = [
     }
     body.sidebar-mini.sidebar-collapse #navigation .nav-treeview a.nav-link.is-current-page > .nav-icon {
         color: #8bffb5 !important;
-    }
-    /* Dalam sidebar mini, indikator aktif mengikuti bulatan, bukan garis kiri. */
-    body.sidebar-mini.sidebar-collapse #navigation .nav-treeview a.nav-link.is-current-page::before,
-    body.sidebar-mini.sidebar-collapse #navigation .nav-treeview a.nav-link.active:not([href="#"])::before {
-        display: none;
     }
 }
 
