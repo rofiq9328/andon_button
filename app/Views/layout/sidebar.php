@@ -26,7 +26,7 @@ $andonDashboard = $currentPath === '' || $isPath('andon');
 $andonMaster = $isPath('andon/update-button', true);
 $andonOpen = $andonDashboard || $andonMaster;
 
-$auditIndex = $isPath('audit-andon');
+$auditIndex = $isPath('audit-andon') || ($isAdmin && $isPath('audit-andon/sesi', true));
 $auditForm = $isPath('audit-andon/isi', true) || $isPath('audit-andon/sesi', true);
 $auditAssignment = $isPath('audit-andon/penugasan', true);
 $auditMaster = $isPath('audit-andon/master-button', true);
@@ -190,44 +190,64 @@ $masterMenus = [
     </nav>
 </div>
 <style>
-.sidebar-menu .nav-link {
+/* WhatsApp Web-inspired states, scoped so AdminLTE defaults cannot hide the active submenu. */
+#navigation .nav-link {
     position: relative;
-    border-radius: 8px;
+    border-radius: 9px;
     margin: 2px 8px;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .16s ease, color .16s ease;
 }
-.sidebar-menu .nav-link:hover {
-    background-color: rgba(37, 211, 102, .08);
-    color: #075e54;
+#navigation .nav-link:hover,
+#navigation .nav-link:focus-visible {
+    background: rgba(37, 211, 102, .14) !important;
+    color: #d6fce5 !important;
 }
-/* Menu induk terpilih tetap terlihat, tetapi penanda terkuat hanya pada halaman aktif. */
-.sidebar-menu .nav-item:has(> .nav-treeview) > .nav-link.active {
-    background-color: rgba(37, 211, 102, .07);
-    color: #a9e3c9;
-    font-weight: 600;
-}
-.sidebar-menu .nav-link.active {
-    background-color: rgba(37, 211, 102, .20);
-    color: #e8fff1;
+#navigation .nav-link.is-current-page,
+#navigation .nav-link.is-current-page:hover,
+#navigation .nav-link.is-current-page:focus-visible {
+    background: rgba(37, 211, 102, .25) !important;
+    color: #eafff0 !important;
     font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(37, 211, 102, .24);
 }
-.sidebar-menu .nav-item:has(> .nav-treeview) > .nav-link.active::before { display: none; }
-.sidebar-menu .nav-link.active::before {
+#navigation .nav-link.is-current-page::before {
     content: "";
     position: absolute;
-    left: -8px;
-    top: 6px;
-    bottom: 6px;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
     width: 4px;
     border-radius: 0 4px 4px 0;
-    background-color: #25d366;
+    background: #25d366;
 }
-.sidebar-menu .nav-link.active .nav-icon,
-.sidebar-menu .nav-link.active .nav-arrow { color: #57d992; }
-.sidebar-menu .nav-treeview .nav-link.active::before { left: -4px; }
-.sidebar-menu .nav-treeview .nav-treeview .nav-link.active::before { left: 0; }
-/* Penanda pada submenu tidak menutupi penanda menu induk. */
-.sidebar-menu .nav-treeview .nav-link.active { font-weight: 600; }
+#navigation .nav-link.is-current-page > .nav-icon,
+#navigation .nav-link.is-current-page > p,
+#navigation .nav-link.is-current-page .nav-arrow {
+    color: #eafff0 !important;
+}
+/* Keep module ancestors subtly highlighted without competing with the current page. */
+#navigation .nav-item > .nav-treeview ~ .nav-link { font-weight: 600; }
+#navigation .nav-item:has(> .nav-treeview) > .nav-link.active:not(.is-current-page) {
+    background: rgba(37, 211, 102, .065) !important;
+    color: #a9e3c9 !important;
+}
+#navigation .nav-treeview .nav-link.is-current-page {
+    border-left: 0;
+    padding-left: max(.75rem, 12px);
+}
+#navigation .nav-treeview .nav-link.is-current-page::before {
+    left: 0;
+}
+.sidebar-menu-tooltip .tooltip-inner {
+    background: #172b25;
+    border: 1px solid rgba(37, 211, 102, .32);
+    color: #eefcf4;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
 </style>
 
 <script>
@@ -242,6 +262,13 @@ $masterMenus = [
     if (!nav) return;
     const storageKey = 'andon.sidebar.open.v1';
     const menuItems = Array.from(nav.querySelectorAll('li[data-menu-id]'));
+    // Mark only real destination links as current pages (not their parent toggles).
+    nav.querySelectorAll('a.nav-link.active').forEach(link => {
+        if (link.getAttribute('href') !== '#') {
+            link.classList.add('is-current-page');
+            link.setAttribute('aria-current', 'page');
+        }
+    });
     let stored = [];
     try {
         const json = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -265,5 +292,30 @@ $masterMenus = [
     }
     nav.addEventListener('expanded.lte.treeview', remember);
     nav.addEventListener('collapsed.lte.treeview', remember);
+
+    // Tooltip uses Bootstrap's existing bundle; attach to body so it remains
+    // visible even when the sidebar is collapsed or scrollable.
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!window.bootstrap || !bootstrap.Tooltip) return;
+        nav.querySelectorAll('a.nav-link').forEach(link => {
+            const label = link.querySelector(':scope > p');
+            if (!label) return;
+            const text = Array.from(label.childNodes)
+                .filter(node => node.nodeType === Node.TEXT_NODE)
+                .map(node => node.textContent.trim())
+                .join(' ').trim();
+            if (!text) return;
+            link.setAttribute('title', text);
+            bootstrap.Tooltip.getOrCreateInstance(link, {
+                title: text,
+                placement: 'right',
+                trigger: 'hover focus',
+                container: 'body',
+                customClass: 'sidebar-menu-tooltip',
+                delay: { show: 350, hide: 100 },
+                boundary: 'viewport'
+            });
+        });
+    });
 })();
 </script>
