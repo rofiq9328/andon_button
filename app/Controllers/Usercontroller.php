@@ -53,6 +53,7 @@ class UserController extends BaseController
             'allRoles'  => [
                 'admin'     => UserRoleModel::LABELS['admin'],
                 'pic_audit' => UserRoleModel::LABELS['pic_audit'],
+                'user'      => UserRoleModel::LABELS['user'],
             ],
             'roleLabels' => UserRoleModel::LABELS,
             'userRoles' => $userRoles,
@@ -137,14 +138,14 @@ class UserController extends BaseController
             return redirect()->to('users');
         }
 
-        // Admin sekarang hanya melihat Admin dan IE Line di modal.
+        // Admin sekarang melihat Admin, IE Line, dan IE di modal.
         // Role lama yang tidak tersedia di modal tetap dipertahankan,
         // supaya perubahan nama/email/status tidak mencabut akses lain.
         $existingRoles = (new UserRoleModel())->rolesForUser((int) $id);
         if (empty($existingRoles) && !empty($user['role'])) {
             $existingRoles = [(string) $user['role']];
         }
-        $hiddenRoles = array_diff($existingRoles, ['admin', 'pic_audit']);
+        $hiddenRoles = array_diff($existingRoles, ['admin', 'pic_audit', 'user']);
         $roles = UserRoleModel::sanitize(array_merge($roles, $hiddenRoles));
 
         $success = $this->userModel->saveWithHashedPassword([
