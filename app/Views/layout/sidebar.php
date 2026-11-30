@@ -61,7 +61,7 @@ $masterMenus = [
     <nav class="mt-2" aria-label="Navigasi utama">
         <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
             <!-- 1. ANDON -->
-            <li class="nav-item <?= $andonOpen ? 'menu-open' : '' ?>">
+            <li class="nav-item <?= $andonOpen ? 'menu-open' : '' ?>" data-menu-id="andon">
                 <a href="#" class="nav-link <?= $andonOpen ? 'active' : '' ?>">
                     <i class="nav-icon bi bi-broadcast-pin"></i>
                     <p>Andon <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -84,7 +84,7 @@ $masterMenus = [
 
             <!-- 2. AUDIT ANDON -->
             <?php if ($canAudit): ?>
-            <li class="nav-item <?= $auditOpen ? 'menu-open' : '' ?>">
+            <li class="nav-item <?= $auditOpen ? 'menu-open' : '' ?>" data-menu-id="audit">
                 <a href="#" class="nav-link <?= $auditOpen ? 'active' : '' ?>">
                     <i class="nav-icon bi bi-clipboard-check"></i>
                     <p>Audit Andon <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -125,7 +125,7 @@ $masterMenus = [
 
             <!-- 3. INVENTORI BARANG -->
             <?php if ($canInventory): ?>
-            <li class="nav-item <?= $inventoryOpen ? 'menu-open' : '' ?>">
+            <li class="nav-item <?= $inventoryOpen ? 'menu-open' : '' ?>" data-menu-id="inventori">
                 <a href="#" class="nav-link <?= $inventoryOpen ? 'active' : '' ?>">
                     <i class="nav-icon bi bi-box-seam"></i>
                     <p>Inventori Barang <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -136,7 +136,7 @@ $masterMenus = [
                             <i class="nav-icon bi bi-grid"></i><p>Dashboard Inventori</p>
                         </a>
                     </li>
-                    <li class="nav-item <?= $inventoryMaster ? 'menu-open' : '' ?>">
+                    <li class="nav-item <?= $inventoryMaster ? 'menu-open' : '' ?>" data-menu-id="master-inventori">
                         <a href="#" class="nav-link <?= $inventoryMaster ? 'active' : '' ?>">
                             <i class="nav-icon bi bi-database"></i>
                             <p>Master Data <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -172,7 +172,7 @@ $masterMenus = [
 
             <!-- 4. MANAJEMEN USER -->
             <?php if ($isAdmin): ?>
-            <li class="nav-item <?= $userOpen ? 'menu-open' : '' ?>">
+            <li class="nav-item <?= $userOpen ? 'menu-open' : '' ?>" data-menu-id="user">
                 <a href="#" class="nav-link <?= $userOpen ? 'active' : '' ?>">
                     <i class="nav-icon bi bi-people"></i>
                     <p>Manajemen User <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -200,11 +200,18 @@ $masterMenus = [
     background-color: rgba(37, 211, 102, .08);
     color: #075e54;
 }
-.sidebar-menu .nav-link.active {
-    background-color: rgba(37, 211, 102, .15);
-    color: #075e54;
+/* Menu induk terpilih tetap terlihat, tetapi penanda terkuat hanya pada halaman aktif. */
+.sidebar-menu .nav-item:has(> .nav-treeview) > .nav-link.active {
+    background-color: rgba(37, 211, 102, .07);
+    color: #a9e3c9;
     font-weight: 600;
 }
+.sidebar-menu .nav-link.active {
+    background-color: rgba(37, 211, 102, .20);
+    color: #e8fff1;
+    font-weight: 700;
+}
+.sidebar-menu .nav-item:has(> .nav-treeview) > .nav-link.active::before { display: none; }
 .sidebar-menu .nav-link.active::before {
     content: "";
     position: absolute;
@@ -216,7 +223,47 @@ $masterMenus = [
     background-color: #25d366;
 }
 .sidebar-menu .nav-link.active .nav-icon,
-.sidebar-menu .nav-link.active .nav-arrow { color: #128c7e; }
+.sidebar-menu .nav-link.active .nav-arrow { color: #57d992; }
+.sidebar-menu .nav-treeview .nav-link.active::before { left: -4px; }
+.sidebar-menu .nav-treeview .nav-treeview .nav-link.active::before { left: 0; }
 /* Penanda pada submenu tidak menutupi penanda menu induk. */
 .sidebar-menu .nav-treeview .nav-link.active { font-weight: 600; }
 </style>
+
+<script>
+/*
+ * Pertahankan submenu yang dibuka saat berpindah halaman atau refresh.
+ * AdminLTE membaca "menu-open" pada DOMContentLoaded, jadi pemulihan
+ * dilakukan saat skrip sidebar diparsing (sebelum AdminLTE melakukan init).
+ * data-accordion="false" membolehkan beberapa modul tetap terbuka.
+ */
+(function () {
+    const nav = document.getElementById('navigation');
+    if (!nav) return;
+    const storageKey = 'andon.sidebar.open.v1';
+    const menuItems = Array.from(nav.querySelectorAll('li[data-menu-id]'));
+    let stored = [];
+    try {
+        const json = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        stored = Array.isArray(json) ? json.filter(id => typeof id === 'string') : [];
+    } catch (error) {
+        stored = [];
+    }
+    menuItems.forEach(item => {
+        const selectedPage = item.querySelector(':scope > .nav-treeview a.nav-link.active');
+        if (stored.includes(item.dataset.menuId) || selectedPage) {
+            item.classList.add('menu-open');
+            const link = item.querySelector(':scope > a.nav-link');
+            if (link) link.setAttribute('aria-expanded', 'true');
+        }
+    });
+    function remember() {
+        const openIds = menuItems
+            .filter(item => item.classList.contains('menu-open'))
+            .map(item => item.dataset.menuId);
+        try { localStorage.setItem(storageKey, JSON.stringify(openIds)); } catch (error) {}
+    }
+    nav.addEventListener('expanded.lte.treeview', remember);
+    nav.addEventListener('collapsed.lte.treeview', remember);
+})();
+</script>
