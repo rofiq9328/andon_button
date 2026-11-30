@@ -88,6 +88,7 @@ class AuditExportController extends BaseController
 
         [$year, $month] = explode('-', $periode);
         $monthName = self::MONTHS[(int) $month - 1];
+        $filename = 'Audit Andon ' . $monthName . ' ' . $year . '.xlsx';
 
         try {
             $startedAt = microtime(true);
@@ -111,6 +112,43 @@ class AuditExportController extends BaseController
                 $details[$d['line'] . '-' . $d['line_no']] = $d;
             }
             $databaseAt = microtime(true);
+
+            // Simpan file hasil untuk periode yang datanya BELUM berubah.
+            // Key mengikuti data hasil query, tanggal laporan, template, dan
+            // kode export. Setiap autosave/edit otomatis membuat key baru.
+            // Cache server berada di writable/, bukan di public/.
+            ksort($details, SORT_STRING);
+            $cacheStartedAt = microtime(true);
+            $cacheKey = hash('sha256', serialize([
+                $periode,
+                date('Y-m-d'),
+                $units,
+                $details,
+                hash_file('sha256', $templatePath),
+                hash_file('sha256', __FILE__),
+            ]));
+            $cachePath = WRITEPATH . 'cache/audit-excel/'
+                . $periode . '-' . $cacheKey . '.xlsx';
+
+            if (is_file($cachePath)) {
+                $cachedContent = @file_get_contents($cachePath);
+                if (is_string($cachedContent)
+                    && strlen($cachedContent) > 1024
+                    && substr($cachedContent, 0, 2) === 'PK') {
+                    $cacheHitAt = microtime(true);
+                    $timings = [
+                        'db;dur=' . round(($databaseAt - $startedAt) * 1000, 1),
+                        'cache;dur=' . round(($cacheHitAt - $cacheStartedAt) * 1000, 1),
+                    ];
+                    log_message('info', 'Export Audit Andon cache HIT {periode}; {units} unit; total={seconds}s', [
+                        'periode' => $periode,
+                        'units' => count($units),
+                        'seconds' => round($cacheHitAt - $startedAt, 3),
+                    ]);
+                    return $this->downloadExcel($cachedContent, $filename, $timings, 'HIT');
+                }
+            }
+            $cacheLookupMs = round((microtime(true) - $cacheStartedAt) * 1000, 1);
 
             // Template memiliki 2.058 baris berformat; hanya sel di rentang
             // unit dan SUMMARY yang diperlukan untuk laporan bulan ini.
@@ -182,6 +220,16 @@ class AuditExportController extends BaseController
             foreach ($durationsMs as $phase => $duration) {
                 $serverTiming[] = $phase . ';dur=' . $duration;
             }
+            $serverTiming[] = 'cache;dur=' . $cacheLookupMs;
+            foreach ($this->fillStepMs as $phase => $duration) {
+                // Detail untuk DevTools > Network > Timing (termasuk jika <15s).
+                $serverTiming[] = 'fill_' . $phase . ';dur=' . $duration;
+            }
+
+            $cacheWriteStartedAt = microtime(true);
+            $this->storeExcelCache($cachePath, $content, $periode);
+            $serverTiming[] = 'cache_write;dur='
+                . round((microtime(true) - $cacheWriteStartedAt) * 1000, 1);
 
             $totalDuration = round(($finishedAt - $startedAt), 3);
             log_message('info', 'Export Audit Andon {periode}: {units} unit; durasi {seconds}s; tahap={stages}; fill_detail={fillDetail}', [
@@ -211,14 +259,63 @@ class AuditExportController extends BaseController
                 ->with('error', 'Export gagal: ' . $e->getMessage());
         }
 
-        $filename = 'Audit Andon ' . $monthName . ' ' . $year . '.xlsx';
+        return $this->downloadExcel($content, $filename, $serverTiming, 'MISS');
+    }
 
+    /**
+     * Kirim hasil ekspor dengan header sama untuk cache HIT dan MISS.
+     */
+    private function downloadExcel(string $content, string $filename, array $serverTiming, string $cacheStatus)
+    {
         return $this->response
             ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
-            ->setHeader('Cache-Control', 'max-age=0')
+            ->setHeader('Cache-Control', 'private, no-store')
             ->setHeader('Server-Timing', implode(', ', $serverTiming))
+            ->setHeader('X-Export-Cache', $cacheStatus)
             ->setBody($content);
+    }
+
+    /**
+     * Tulis cache secara atomik agar request paralel tidak membaca ZIP parsial.
+     * Cache hanya optimasi; bila disk penuh atau tidak writable, unduhan
+     * tetap berjalan seperti biasa tanpa kegagalan export.
+     */
+    private function storeExcelCache(string $path, string $content, string $periode): void
+    {
+        $directory = dirname($path);
+        if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
+            log_message('warning', 'Cache export audit tidak dapat membuat folder {dir}', ['dir' => $directory]);
+            return;
+        }
+
+        $tempPath = @tempnam($directory, 'audit-');
+        if ($tempPath === false) {
+            return;
+        }
+
+        try {
+            $written = @file_put_contents($tempPath, $content, LOCK_EX);
+            if ($written !== strlen($content) || !@rename($tempPath, $path)) {
+                return;
+            }
+        } finally {
+            if (is_file($tempPath)) {
+                @unlink($tempPath);
+            }
+        }
+
+        // Batasi jumlah cache bulan yang sama agar tidak menumpuk
+        // ketika user/PIC sering mengedit hasil audit.
+        $files = glob($directory . DIRECTORY_SEPARATOR . $periode . '-*.xlsx') ?: [];
+        if (count($files) > 8) {
+            usort($files, static function (string $a, string $b): int {
+                return (int) (@filemtime($b) ?: 0) <=> (int) (@filemtime($a) ?: 0);
+            });
+            foreach (array_slice($files, 8) as $oldFile) {
+                @unlink($oldFile);
+            }
+        }
     }
 
     /**
