@@ -108,14 +108,9 @@
     <div class="container-fluid">
         <div class="row align-items-center g-2">
             <div class="col-md-8">
-                <div class="text-secondary small text-uppercase fw-semibold">Audit Andon / Master Data</div>
                 <h1 class="mb-1 fs-3">MASTER UNIT AUDIT</h1>
-                <div class="small text-secondary">Kelola jumlah button per line untuk sesi audit berikutnya.</div>
             </div>
             <div class="col-md-4 text-md-end">
-                <a href="<?= base_url('audit-andon') ?>" class="btn btn-outline-secondary btn-sm fw-bold">
-                    <i class="fa-solid fa-arrow-left me-1"></i> DAFTAR AUDIT
-                </a>
             </div>
         </div>
     </div>
@@ -148,10 +143,7 @@
 
         <div class="card audit-unit-card shadow-sm mb-3">
             <div class="card-header">
-                <h2 class="h6 fw-bold mb-0">Pengaturan Massal</h2>
-                <div class="small text-secondary mt-1">
-                    Atur beberapa line sekaligus, misalnya LINE 1–33 masing-masing 17 button.
-                </div>
+                <h2 class="h6 fw-bold mb-0">PENGATURAN RANGE LINE</h2>
             </div>
             <div class="card-body">
                 <form method="post" action="<?= base_url('audit-andon/master-button/simpan') ?>" id="audit-unit-bulk-form" data-audit-unit-form="bulk">
@@ -174,24 +166,20 @@
                         </div>
                         <div class="col-6 col-md-3">
                             <button type="submit" class="btn btn-success fw-bold w-100">
-                                <i class="fa-solid fa-floppy-disk me-1"></i> SIMPAN PENGATURAN
+                               SIMPAN
                             </button>
                         </div>
                     </div>
                 </form>
 
-                <div class="small text-secondary mt-3">
-                    <i class="fa-solid fa-circle-info me-1"></i>
-                    Jika jumlah dikurangi, nomor button di atas jumlah baru akan dihapus dari master. Riwayat audit yang sudah tersimpan tetap aman.
-                </div>
+               
             </div>
         </div>
 
         <div class="card audit-unit-card shadow-sm">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
-                    <h2 class="h6 fw-bold mb-0">Daftar Button per Line</h2>
-                    <div class="small text-secondary mt-1">Ubah jumlah button pada satu line lewat tombol Simpan di baris yang sama.</div>
+                    <h2 class="h6 fw-bold mb-0">PENGATURAN PER LINE</h2>
                 </div>
                 <div class="input-group input-group-sm audit-unit-search" style="width: 260px">
                     <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass"></i></span>
@@ -212,7 +200,7 @@
                             <?php if (empty($lines)): ?>
                                 <tr>
                                     <td colspan="3" class="text-center text-secondary py-4">
-                                        Belum ada master button. Gunakan pengaturan massal untuk menambahnya.
+                                        Belum ada data line. Silakan atur range line terlebih dahulu di atas.
                                     </td>
                                 </tr>
                             <?php else: ?>
@@ -240,7 +228,7 @@
                                                        value="<?= (int) $row['total'] ?>"
                                                        aria-label="Jumlah button LINE <?= (int) $row['line'] ?>" required>
                                                 <button type="submit" class="btn btn-outline-success btn-sm fw-bold">
-                                                    <i class="fa-solid fa-floppy-disk me-1"></i> SIMPAN
+                                                     SIMPAN
                                                 </button>
                                             </form>
                                         </td>
@@ -254,10 +242,6 @@
                     </table>
                 </div>
             </div>
-        </div>
-
-        <div class="small text-secondary mt-3">
-            Perubahan master digunakan saat sesi audit baru dibuat. Data sesi audit lama tidak diubah atau dihapus.
         </div>
     </div>
 </div>
