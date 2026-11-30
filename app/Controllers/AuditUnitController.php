@@ -114,7 +114,35 @@ class AuditUnitController extends BaseController
                     ->with('error', 'Pengaturan jumlah button gagal disimpan.');
             }
 
-            $db->transCommit();
+            // Pastikan hasil simpan benar-benar sesuai target sebelum commit.
+            // COUNT saja tidak cukup: setiap line harus memiliki nomor 1..N.
+            $actual = $db->table('audit_andon_units')
+                ->select('line, COUNT(*) AS total, MIN(line_no) AS first_no, MAX(line_no) AS last_no', false)
+                ->where('line >=', (int) $lineFrom)
+                ->where('line <=', (int) $lineTo)
+                ->groupBy('line')
+                ->get()
+                ->getResultArray();
+
+            $byLine = [];
+            foreach ($actual as $row) {
+                $byLine[(int) $row['line']] = $row;
+            }
+            for ($line = (int) $lineFrom; $line <= (int) $lineTo; $line++) {
+                $row = $byLine[$line] ?? null;
+                if (
+                    $row === null ||
+                    (int) $row['total'] !== (int) $buttonCount ||
+                    (int) $row['first_no'] !== 1 ||
+                    (int) $row['last_no'] !== (int) $buttonCount
+                ) {
+                    throw new \RuntimeException('Verifikasi jumlah button gagal untuk LINE ' . $line);
+                }
+            }
+
+            if (!$db->transCommit()) {
+                throw new \RuntimeException('Commit pengaturan master button audit gagal.');
+            }
         } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Audit unit master update failed: ' . $e->getMessage());
@@ -125,11 +153,15 @@ class AuditUnitController extends BaseController
         }
 
         $lineTotal = (int) $lineTo - (int) $lineFrom + 1;
+        $singleLine = $lineTotal === 1;
+        $message = $singleLine
+            ? "LINE {$lineFrom} berhasil disimpan dengan {$buttonCount} button. {$added} ditambahkan, {$removed} dihapus."
+            : "{$lineTotal} line berhasil diperbarui menjadi {$buttonCount} button per line. {$added} ditambahkan, {$removed} dihapus.";
 
-        return redirect()->to('audit-andon/master-button')
-            ->with(
-                'success',
-                "Berhasil mengatur {$lineTotal} line. {$added} button ditambahkan dan {$removed} button dihapus dari master."
-            );
+        $response = redirect()->to('audit-andon/master-button')
+            ->with('success', $message);
+
+        // Sorot baris yang diedit setelah redirect agar jelas bahwa perubahan tersimpan.
+        return $singleLine ? $response->with('updated_line', (int) $lineFrom) : $response;
     }
 }
