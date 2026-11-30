@@ -218,7 +218,7 @@
                     <div>
                       <h2 class="h6 fw-bold mb-0">Daftar User</h2>
                     </div>
-                    <form method="get" action="<?= base_url('users') ?>" class="input-group input-group-sm" style="max-width: 260px;">
+                    <form method="get" action="<?= base_url('users') ?>" class="input-group input-group-sm ms-auto" style="width: 260px; max-width: 100%; flex: 0 1 260px;">
                       <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
                       <input
                         type="text"
