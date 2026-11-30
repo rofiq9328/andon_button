@@ -6,6 +6,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Conditional;
@@ -21,6 +22,9 @@ class AuditExportController extends BaseController
     private const TEMPLATE  = 'Audit andon november (new).xlsx';
     private const FIRST_ROW = 10;   // baris data pertama di sheet bulan
     private const SUM_FIRST = 31;   // baris data pertama di tabel PERLINE
+
+    /** Rincian durasi tahap fill untuk investigasi performa. */
+    private array $fillStepMs = [];
 
     private const MONTHS = [
         'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
@@ -180,19 +184,21 @@ class AuditExportController extends BaseController
             }
 
             $totalDuration = round(($finishedAt - $startedAt), 3);
-            log_message('info', 'Export Audit Andon {periode}: {units} unit; durasi {seconds}s; tahap={stages}', [
+            log_message('info', 'Export Audit Andon {periode}: {units} unit; durasi {seconds}s; tahap={stages}; fill_detail={fillDetail}', [
                 'periode' => $periode,
                 'units' => count($units),
                 'seconds' => $totalDuration,
                 'stages' => json_encode($durationsMs),
+                'fillDetail' => json_encode($this->fillStepMs),
             ]);
             if ($totalDuration > 15) {
                 // Logger production biasanya tidak merekam info/warning.
-                log_message('error', '[PERF] Export Audit Andon lambat: {periode}; {units} unit; {seconds}s; tahap={stages}', [
+                log_message('error', '[PERF] Export Audit Andon lambat: {periode}; {units} unit; {seconds}s; tahap={stages}; fill_detail={fillDetail}', [
                     'periode' => $periode,
                     'units' => count($units),
                     'seconds' => $totalDuration,
                     'stages' => json_encode($durationsMs),
+                'fillDetail' => json_encode($this->fillStepMs),
                 ]);
             }
         } catch (\Throwable $e) {
@@ -222,8 +228,9 @@ class AuditExportController extends BaseController
      */
     private function clearTemplateUnits(Worksheet $sheet, int $lastRow): void
     {
+        $workbook = $sheet->getParent();
         $redStyleIds = [];
-        foreach ($sheet->getParent()->getCellXfCollection() as $id => $style) {
+        foreach ($workbook->getCellXfCollection() as $id => $style) {
             $fill = $style->getFill();
             if ($fill->getFillType() !== Fill::FILL_NONE
                 && $fill->getStartColor()->getARGB() === 'FFFFC7CE') {
@@ -231,8 +238,8 @@ class AuditExportController extends BaseController
             }
         }
 
-        // getCoordinates() hanya mengembalikan sel yang sudah ada pada template.
-        // Tidak ada getCell() untuk koordinat kosong di luar template.
+        $unfilledStyles = [];
+        // Hanya sel yang sudah ada di template, tanpa membuat sel baru.
         foreach ($sheet->getCellCollection()->getCoordinates() as $coordinate) {
             if (!preg_match('/^([A-O])([1-9][0-9]*)$/', $coordinate, $match)
                 || (int) $match[2] < self::FIRST_ROW) {
@@ -244,13 +251,34 @@ class AuditExportController extends BaseController
                 $cell->setValueExplicit(null, DataType::TYPE_NULL);
             }
 
-            // Jangan bawa warna merah statis dari hasil bulan di template.
-            // Batasi ke baris export sekarang, sama seperti kode sebelumnya.
+            $baseXf = $cell->getXfIndex();
             if ($match[1] >= 'C' && (int) $match[2] <= $lastRow
-                && isset($redStyleIds[$cell->getXfIndex()])) {
-                $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_NONE);
+                && isset($redStyleIds[$baseXf])) {
+                $cell->setXfIndex($this->withoutFillXfIndex($workbook, $baseXf, $unfilledStyles));
             }
         }
+    }
+
+    /**
+     * Pakai ulang style tanpa background; perubahan pada satu salinan XF
+     * berlaku ke ribuan sel tanpa memproses getStyle() pada setiap sel.
+     */
+    private function withoutFillXfIndex(Spreadsheet $workbook, int $baseXf, array &$cache): int
+    {
+        if (isset($cache[$baseXf])) {
+            return $cache[$baseXf];
+        }
+
+        $style = $workbook->getCellXfByIndex($baseXf);
+        if ($style->getFill()->getFillType() === Fill::FILL_NONE) {
+            return $cache[$baseXf] = $baseXf;
+        }
+
+        $plain = clone $style;
+        $plain->getFill()->setFillType(Fill::FILL_NONE);
+        $workbook->addCellXf($plain);
+
+        return $cache[$baseXf] = $plain->getIndex();
     }
 
     /**
@@ -264,8 +292,11 @@ class AuditExportController extends BaseController
         $lastRow = self::FIRST_ROW + max(count($units), 1) - 1;
         // Template menyimpan puluhan ribu cell, kebanyakan kosong tetapi berformat.
         // Jangan tulis null ke semuanya atau buat ulang style cell yang kosong.
+        $stageStart = microtime(true);
         $this->clearTemplateUnits($sheet, $lastRow);
+        $this->fillStepMs['clear_template'] = round((microtime(true) - $stageStart) * 1000, 1);
 
+        $stageStart = microtime(true);
         $fields = array_values(self::COLUMNS);
         $rows   = [];
 
@@ -288,12 +319,28 @@ class AuditExportController extends BaseController
         if (!empty($rows)) {
             $sheet->fromArray($rows, null, 'A' . self::FIRST_ROW, false);
         }
+        $this->fillStepMs['write_data'] = round((microtime(true) - $stageStart) * 1000, 1);
 
-        // Aturan kondisional dari template dipertahankan untuk semua line
+        $stageStart = microtime(true);
+        // Aturan kondisional dari template dipertahankan untuk semua line.
         $this->restrictConditionalFormats($sheet, $lastRow);
+        $this->fillStepMs['conditional'] = round((microtime(true) - $stageStart) * 1000, 1);
 
-        // Kolom LINE dan LINE NO tanpa warna latar
-        $sheet->getStyle('A' . self::FIRST_ROW . ':B' . $lastRow)->getFill()->setFillType(Fill::FILL_NONE);
+        $stageStart = microtime(true);
+        // Kolom LINE dan LINE NO tanpa warna latar, tanpa range style
+        // yang membuat ribuan salinan XF per sel.
+        $workbook = $sheet->getParent();
+        $plainStyleMap = [];
+        for ($r = self::FIRST_ROW; $r <= $lastRow; $r++) {
+            foreach (['A', 'B'] as $col) {
+                $cell = $sheet->getCell($col . $r);
+                $oldXf = $cell->getXfIndex();
+                $plainXf = $this->withoutFillXfIndex($workbook, $oldXf, $plainStyleMap);
+                if ($plainXf !== $oldXf) {
+                    $cell->setXfIndex($plainXf);
+                }
+            }
+        }
 
         // Sel bermasalah diberi merah langsung dari nilainya, untuk semua line.
         $bad = [
@@ -303,19 +350,32 @@ class AuditExportController extends BaseController
             'N' => 'YES', 'O' => 'YES',
         ];
 
+        $redStyleMap = [];
         foreach ($units as $i => $u) {
             $r = self::FIRST_ROW + $i;
             $d = $details[$u['line'] . '-' . $u['line_no']] ?? [];
 
             foreach ($bad as $col => $value) {
-                if (($d[self::COLUMNS[$col]] ?? null) === $value) {
-                    $cell = $sheet->getStyle($col . $r);
-                    $cell->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFFFC7CE');
-                    $cell->getFont()->getColor()->setARGB('FF9C0006');
+                if (($d[self::COLUMNS[$col]] ?? null) !== $value) {
+                    continue;
                 }
+
+                $cell = $sheet->getCell($col . $r);
+                $oldXf = $cell->getXfIndex();
+                if (!isset($redStyleMap[$oldXf])) {
+                    $redStyle = clone $workbook->getCellXfByIndex($oldXf);
+                    $redStyle->getFill()->setFillType(Fill::FILL_SOLID)
+                        ->getStartColor()->setARGB('FFFFC7CE');
+                    $redStyle->getFont()->getColor()->setARGB('FF9C0006');
+                    $workbook->addCellXf($redStyle);
+                    $redStyleMap[$oldXf] = $redStyle->getIndex();
+                }
+                $cell->setXfIndex($redStyleMap[$oldXf]);
             }
         }
+        $this->fillStepMs['format_colors'] = round((microtime(true) - $stageStart) * 1000, 1);
 
+        $stageStart = microtime(true);
         // Gunakan satu aturan validasi untuk satu rentang kolom, bukan clone untuk setiap baris.
         // Ini memangkas jumlah objek DataValidation dari ribuan menjadi 13 aturan.
         $last = self::FIRST_ROW + max(count($units), 1) - 1;
@@ -342,6 +402,7 @@ class AuditExportController extends BaseController
         }
 
         $sheet->freezePane('C' . self::FIRST_ROW);
+        $this->fillStepMs['validations'] = round((microtime(true) - $stageStart) * 1000, 1);
     }
 
     /**
@@ -350,6 +411,7 @@ class AuditExportController extends BaseController
      */
     private function fillSummary(Worksheet $s, string $year, string $monthName, array $units): void
     {
+        $stageStart = microtime(true);
         $lines = array_values(array_unique(array_map(static fn ($u) => (int) $u['line'], $units)));
         $p     = self::SUM_FIRST;
         $q     = $p + max(count($lines), 1) - 1;
@@ -432,6 +494,7 @@ class AuditExportController extends BaseController
             $s->setCellValue("L{$r}", "=IF(COUNTIFS({$rA},\$A{$r},{$rJ},\"OFF\")>0,\"OFF\",IF(COUNTIFS({$rA},\$A{$r},{$rJ},\"ON\")>0,\"ON\",\"-\"))");
             $s->setCellValue("M{$r}", "=IF(COUNTIFS({$rA},\$A{$r},{$rL},\"OFF\")>0,\"OFF\",IF(COUNTIFS({$rA},\$A{$r},{$rL},\"ON\")>0,\"ON\",\"-\"))");
         }
+        $this->fillStepMs['summary'] = round((microtime(true) - $stageStart) * 1000, 1);
     }
 
     /**
