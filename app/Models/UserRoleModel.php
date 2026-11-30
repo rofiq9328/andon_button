@@ -11,7 +11,7 @@ class UserRoleModel extends Model
     public const LABELS = [
         'admin'        => 'Admin',
         'supervisor'   => 'Supervisor',
-        'user'         => 'User',
+        'user'         => 'IE',
         'pic_audit'    => 'IE Line',
         'petugas_area' => 'Petugas Area (Pendataan)',
         'verifikator'  => 'Verifikator (Pendataan)',
