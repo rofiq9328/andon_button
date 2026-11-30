@@ -194,93 +194,82 @@ $masterMenus = [
     </nav>
 </div>
 <style>
-/* Navigasi berjenjang: modul > submenu > item master data.
-   Menu induk adalah blok tegas; submenu lebih kecil dan dihubungkan garis vertikal. */
+/* Navigasi minimalis: bedakan modul dengan tipografi, bukan kotak besar. */
 #navigation .nav-link {
     position: relative;
-    border-radius: 9px;
+    box-sizing: border-box;
+    width: auto;
+    border-radius: 8px;
     transition: background-color .16s ease, color .16s ease;
 }
 
-/* LEVEL 1: modul utama */
+/* Level 1: nama modul lebih tegas dan tetap punya ikon utama. */
 #navigation > .nav-item {
-    margin-bottom: .45rem;
+    margin-bottom: .2rem;
 }
 #navigation > .nav-item > .nav-link {
-    width: calc(100% - 16px);
     margin: 2px 8px;
-    padding: .68rem .72rem;
-    background: rgba(255, 255, 255, .055);
-    border: 1px solid rgba(255, 255, 255, .075);
-    font-size: .88rem;
-    font-weight: 700;
-    letter-spacing: .012em;
-    color: #e6ece8;
+    padding: .58rem .7rem;
+    border: 0;
+    background: transparent;
+    color: #e7eee9;
+    font-size: .90rem;
+    font-weight: 650;
 }
 #navigation > .nav-item > .nav-link > .nav-icon {
     font-size: 1.05rem;
-    color: #cbd9d1;
+    color: #c6d5cb;
 }
 #navigation > .nav-item.menu-open > .nav-link {
-    background: rgba(37, 211, 102, .11) !important;
-    border-color: rgba(37, 211, 102, .24);
-    color: #eafff0 !important;
+    background: rgba(37, 211, 102, .075) !important;
+    color: #ecfff2 !important;
 }
 #navigation > .nav-item.menu-open > .nav-link > .nav-icon,
 #navigation > .nav-item.menu-open > .nav-link .nav-arrow {
-    color: #72dda0;
+    color: #78dca0;
 }
 
-/* LEVEL 2: submenu ditarik ke dalam, dipisahkan oleh garis panduan. */
+/* Level 2: submenu sederhana, lebih kecil dan sedikit menjorok. */
 #navigation > .nav-item > .nav-treeview {
-    margin: .2rem 8px .35rem 23px;
-    padding: .15rem 0 .1rem 9px;
-    border-left: 1px solid rgba(187, 214, 197, .25);
+    margin: 0 8px .3rem 27px;
+    padding: 0 0 0 6px;
+    border-left: 1px solid rgba(197, 219, 204, .19);
 }
 #navigation .nav-treeview .nav-link {
-    width: calc(100% - 8px);
-    margin: 2px 4px;
-    padding: .48rem .64rem;
-    color: #c7d6cd;
-    font-size: .81rem;
+    margin: 2px 3px;
+    padding: .47rem .58rem;
+    font-size: .82rem;
     font-weight: 400;
     line-height: 1.35;
+    color: #c8d6cc;
 }
 #navigation .nav-treeview .sidebar-subicon {
-    width: 1rem;
-    min-width: 1rem;
-    font-size: .46rem !important;
-    color: #92aa9b;
-    opacity: .95;
+    display: none; /* Tidak perlu ikon berulang pada setiap submenu. */
 }
 #navigation .nav-treeview .nav-item.menu-open > .nav-link[href="#"] {
-    background: rgba(37, 211, 102, .065);
-    color: #c8efd7;
+    color: #bdeacb;
     font-weight: 600;
+    background: transparent !important;
 }
 
-/* LEVEL 3: item di bawah Master Data lebih menjorok dan sedikit lebih kecil. */
+/* Level 3: opsi Master Data lebih masuk, tetapi tidak terlalu jauh. */
 #navigation .nav-treeview .nav-treeview {
-    margin: 2px 0 7px 11px;
-    padding: 1px 0 1px 8px;
-    border-left: 1px dashed rgba(187, 214, 197, .22);
+    margin: 1px 0 5px 8px;
+    padding: 0 0 0 5px;
+    border-left: 1px solid rgba(197, 219, 204, .12);
 }
 #navigation .nav-treeview .nav-treeview .nav-link {
-    font-size: .78rem;
-    padding-top: .43rem;
-    padding-bottom: .43rem;
-}
-#navigation .nav-treeview .nav-treeview .sidebar-subicon {
-    font-size: .38rem !important;
+    font-size: .80rem;
+    padding-top: .40rem;
+    padding-bottom: .40rem;
 }
 
-/* Halaman aktif hanya ditandai pada link tujuan, bukan pada nama modul. */
+/* Hanya halaman tujuan yang memiliki highlight hijau dan indikator kiri. */
 #navigation .nav-treeview a.nav-link.active:not([href="#"]),
 #navigation .nav-treeview a.nav-link.is-current-page {
-    background: rgba(37, 211, 102, .23) !important;
-    box-shadow: inset 0 0 0 1px rgba(37, 211, 102, .15);
-    color: #effff4 !important;
-    font-weight: 700;
+    background: rgba(37, 211, 102, .19) !important;
+    color: #f0fff4 !important;
+    font-weight: 650;
 }
 #navigation .nav-treeview a.nav-link.active:not([href="#"])::before,
 #navigation .nav-treeview a.nav-link.is-current-page::before {
@@ -288,23 +277,22 @@ $masterMenus = [
     position: absolute;
     width: 3px;
     left: 0;
-    top: 5px;
-    bottom: 5px;
+    top: 6px;
+    bottom: 6px;
     border-radius: 0 4px 4px 0;
     background: #25d366;
 }
-#navigation .nav-treeview a.nav-link.active:not([href="#"]) .sidebar-subicon,
-#navigation .nav-treeview a.nav-link.is-current-page .sidebar-subicon {
-    color: #53f090 !important;
-}
-
 #navigation .nav-link:hover,
 #navigation .nav-link:focus-visible {
-    background: rgba(37, 211, 102, .13) !important;
-    color: #effff4 !important;
+    background: rgba(37, 211, 102, .11) !important;
+    color: #f2fff6 !important;
+}
+#navigation .nav-treeview a.nav-link.is-current-page:hover,
+#navigation .nav-treeview a.nav-link.active:not([href="#"]):hover {
+    background: rgba(37, 211, 102, .23) !important;
 }
 #navigation .nav-link:focus-visible {
-    outline: 2px solid rgba(37, 211, 102, .6);
+    outline: 2px solid rgba(37, 211, 102, .45);
     outline-offset: -2px;
 }
 .sidebar-menu-tooltip .tooltip-inner {
