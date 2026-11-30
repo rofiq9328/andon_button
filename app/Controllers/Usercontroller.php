@@ -50,7 +50,11 @@ class UserController extends BaseController
             'pager'     => $pager,
             'search'    => $search,
             'role'      => $role,
-            'allRoles'  => UserRoleModel::LABELS,
+            'allRoles'  => [
+                'admin'     => UserRoleModel::LABELS['admin'],
+                'pic_audit' => UserRoleModel::LABELS['pic_audit'],
+            ],
+            'roleLabels' => UserRoleModel::LABELS,
             'userRoles' => $userRoles,
         ]);
     }
@@ -132,6 +136,16 @@ class UserController extends BaseController
             session()->setFlashdata('error', 'Pilih minimal satu role.');
             return redirect()->to('users');
         }
+
+        // Admin sekarang hanya melihat Admin dan IE Line di modal.
+        // Role lama yang tidak tersedia di modal tetap dipertahankan,
+        // supaya perubahan nama/email/status tidak mencabut akses lain.
+        $existingRoles = (new UserRoleModel())->rolesForUser((int) $id);
+        if (empty($existingRoles) && !empty($user['role'])) {
+            $existingRoles = [(string) $user['role']];
+        }
+        $hiddenRoles = array_diff($existingRoles, ['admin', 'pic_audit']);
+        $roles = UserRoleModel::sanitize(array_merge($roles, $hiddenRoles));
 
         $success = $this->userModel->saveWithHashedPassword([
             'username'  => $this->request->getPost('username'),
