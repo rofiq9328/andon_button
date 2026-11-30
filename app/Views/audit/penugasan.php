@@ -233,15 +233,9 @@
     <div class="container-fluid">
         <div class="row align-items-center g-2">
             <div class="col-md-8">
-                <div class="text-secondary small text-uppercase fw-semibold">Audit Andon / Pengaturan PIC</div>
-                <h1 class="mb-1 fs-3">PENUGASAN IE LINE</h1>
-                <div class="small text-secondary">Atur PIC dan line yang menjadi tanggung jawab audit.</div>
+                <h1 class="mb-1 fs-3">PEMBAGIAN AREA AUDIT</h1>
             </div>
-            <div class="col-md-4 text-md-end">
-                <a href="<?= base_url('audit-andon') ?>" class="btn btn-outline-secondary btn-sm fw-bold shadow-sm">
-                    <i class="fa-solid fa-arrow-left me-1"></i> AUDIT ANDON
-                </a>
-            </div>
+          
         </div>
     </div>
 </div>
@@ -260,7 +254,7 @@
 
         <div class="card pic-assignment-card pic-assignment-entry-card shadow-sm mb-3">
             <div class="card-header">
-                <h3 class="h6 fw-bold mb-0">Tambah Penugasan</h3>
+                <!-- <h3 class="h6 fw-bold mb-0"></h3> -->
             </div>
             <div class="card-body">
                 <?php if (empty($pics)): ?>
@@ -318,7 +312,7 @@
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                                 <div>
                                     <label class="form-label fw-bold small mb-0">Pilih Line</label>
-                                    <div class="small text-secondary">Pilih satu atau beberapa line. Tidak harus berurutan.</div>
+                                  
                                 </div>
                                 <span class="badge text-bg-success" id="pic-line-selected-count">0 LINE DIPILIH</span>
                             </div>
@@ -327,7 +321,7 @@
                                 <div class="pic-line-picker-toolbar">
                                     <div class="d-flex flex-wrap gap-2">
                                         <button type="button" class="btn btn-outline-success btn-sm fw-bold" id="pic-line-select-all">
-                                            <i class="fa-solid fa-check-double me-1"></i> PILIH SEMUA TERSEDIA
+                                            PILIH SEMUA 
                                         </button>
                                         <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" id="pic-line-clear">
                                             BERSIHKAN
@@ -371,7 +365,7 @@
 
                         <div class="col-12 text-end">
                             <button type="submit" class="btn btn-success fw-bold shadow-sm px-4">
-                                <i class="fa-solid fa-plus me-1"></i> SIMPAN PENUGASAN
+                            SIMPAN
                             </button>
                         </div>
                     </form>
@@ -381,7 +375,7 @@
 
         <div class="card pic-assignment-card shadow-sm">
             <div class="card-header">
-                <h3 class="h6 fw-bold mb-0">Daftar Penugasan</h3>
+                <h3 class="h6 fw-bold mb-0">Daftar Area Audit</h3>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -389,7 +383,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th>IE LINE</th>
-                                <th>Line yang Ditugaskan</th>
+                                <th>Line</th>
                                 <th class="text-end">Aksi</th>
                             </tr>
                         </thead>
@@ -445,8 +439,6 @@
         </div>
 
         <div class="small text-secondary mt-3">
-            Setiap line dipilih dan ditugaskan secara terpisah. Line yang sudah menjadi penugasan IE LINE lain tidak dapat dipilih kembali.
-            Mengubah penugasan tidak mengubah sesi yang sudah dibuat; perubahan berlaku saat PIC membuka form berikutnya.
         </div>
 
     </div>
