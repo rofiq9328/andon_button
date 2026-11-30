@@ -194,8 +194,7 @@
                     data-bs-target="#modal-add-user"
                     title="New user"
                   >
-                    <i class="fas fa-user-plus me-1"></i>
-                    <span class="d-none d-sm-inline">New user</span>
+                    <span class="d-none d-sm-inline">NEW USER</span>
                   </button>
                 </div>
               </div>
@@ -218,7 +217,6 @@
                   <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2 flex-wrap">
                     <div>
                       <h2 class="h6 fw-bold mb-0">Daftar User</h2>
-                      <div class="small text-secondary mt-1">Kelola akun, role, dan status pengguna</div>
                     </div>
                     <form method="get" action="<?= base_url('users') ?>" class="input-group input-group-sm" style="max-width: 260px;">
                       <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
@@ -364,7 +362,7 @@
                     <div class="modal-header border-bottom">
                       <h5 class="modal-title" id="modal-add-user-label">
                         <span class="modal-title-icon"><i class="fas fa-user-plus"></i></span>
-                        <span>Add new user</span>
+                        <span>ADD NEW USER</span>
                       </h5>
                       <button
                         type="button"
@@ -438,15 +436,15 @@
                           checked
                         />
                         <label class="form-check-label" for="new-user-active">
-                          Aktifkan akun ini
+                          AKTIFKAN AKUN
                         </label>
                       </div>
                     </div>
                     <div class="modal-footer border-0">
                       <button type="button" class="btn btn-light border" data-bs-dismiss="modal">
-                        Cancel
+                        CANCEL
                       </button>
-                      <button type="submit" class="btn btn-success">Create user</button>
+                      <button type="submit" class="btn btn-success">CREATE USER</button>
                     </div>
                   </form>
                 </div>
@@ -470,7 +468,7 @@
                     <div class="modal-header border-bottom">
                       <h5 class="modal-title" id="modal-edit-user-label">
                         <span class="modal-title-icon icon-warning"><i class="fas fa-edit"></i></span>
-                        <span>Edit user</span>
+                        <span>EDIT USER</span>
                       </h5>
                       <button
                         type="button"
@@ -509,14 +507,14 @@
                       </div>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="is_active" value="1" id="edit-user-active" />
-                        <label class="form-check-label" for="edit-user-active">Aktifkan akun ini</label>
+                        <label class="form-check-label" for="edit-user-active">AKTIFKAN AKUN</label>
                       </div>
                     </div>
                     <div class="modal-footer border-0">
                       <button type="button" class="btn btn-light border" data-bs-dismiss="modal">
-                        Cancel
+                        CANCEL
                       </button>
-                      <button type="submit" class="btn btn-success">Save changes</button>
+                      <button type="submit" class="btn btn-success">SAVE CHANGES</button>
                     </div>
                   </form>
                 </div>
