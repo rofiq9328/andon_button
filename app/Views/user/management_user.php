@@ -27,7 +27,7 @@
     }
 
     /* Desain modal Manajemen User disamakan dengan modal Upload Excel */
-    .user-modal .modal-content {
+    .modal-content.user-modal {
         border: 0;
         border-radius: 14px;
         overflow: hidden;
@@ -92,6 +92,86 @@
         color: #842029;
     }
 
+    /* Warna interaksi mengikuti tema hijau, termasuk komponen bawaan Bootstrap. */
+    .user-management-page .user-management-card {
+        border: 1px solid var(--bs-border-color);
+        border-top: 3px solid var(--bs-success);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .user-management-page .user-management-card > .card-header {
+        background: var(--bs-body-bg) !important;
+        border-bottom: 1px solid var(--bs-border-color);
+        padding: .85rem 1rem;
+    }
+    .user-management-page .user-management-card thead th {
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-secondary-color);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    .user-management-page .user-management-card .table {
+        --bs-table-hover-bg: rgba(25, 135, 84, .055);
+    }
+    .user-management-page .user-management-card td {
+        font-size: .86rem;
+    }
+
+    /* Pagination link biasa dan aktif: jangan sisakan aksen biru default. */
+    .user-management-page .pagination .page-item:not(.active):not(.disabled) .page-link {
+        color: var(--bs-success) !important;
+    }
+    .user-management-page .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+        background-color: var(--bs-success-bg-subtle) !important;
+        border-color: var(--bs-success) !important;
+        color: var(--bs-success-text-emphasis) !important;
+    }
+    .user-management-page .pagination .page-item.active .page-link {
+        background-color: var(--bs-success) !important;
+        border-color: var(--bs-success) !important;
+        color: #fff !important;
+    }
+    .user-management-page .pagination .page-item.disabled .page-link {
+        color: var(--bs-secondary-color) !important;
+    }
+    .user-management-page .pagination .page-link:focus,
+    .user-management-page .pagination .page-link:focus-visible {
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .16) !important;
+        border-color: var(--bs-success);
+    }
+
+    /* Role, status user, dan keyboard focus pada modal. */
+    .modal-content.user-modal .form-check-input:checked,
+    .modal-content.user-modal .form-check-input:indeterminate {
+        background-color: var(--bs-success) !important;
+        border-color: var(--bs-success) !important;
+    }
+    .modal-content.user-modal .form-check-input:focus,
+    .modal-content.user-modal .form-select:focus,
+    .modal-content.user-modal .form-control:focus,
+    .modal-content.user-modal .btn-close:focus {
+        border-color: var(--bs-success);
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .16) !important;
+    }
+    .modal-content.user-modal .form-check-label {
+        cursor: pointer;
+    }
+    .modal-content.user-modal .form-check-label:hover {
+        color: var(--bs-success-text-emphasis);
+    }
+    .user-management-page .btn-outline-success:focus-visible,
+    .user-management-page .btn-success:focus-visible {
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .18) !important;
+    }
+    .user-management-page ::selection,
+    .modal-content.user-modal ::selection {
+        background: #c7f5d4;
+        color: #124a30;
+    }
+
 </style>
 <?= $this->endSection() ?>
 
@@ -126,16 +206,20 @@
         </div>
         <!--end::App Content Header-->
         <!--begin::App Content-->
-        <div class="app-content">
+        <div class="app-content user-management-page">
           <!--begin::Container-->
           <div class="container-fluid">
             <!--begin::Row-->
             <div class="row">
               <div class="col-12">
                 <!--begin::Card-->
-                <div class="card card-outline card-success shadow-sm">
+                <div class="card card-outline card-success user-management-card shadow-sm">
                   <!--begin::Card Header-->
-                  <div class="card-header bg-white d-flex justify-content-end">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                    <div>
+                      <h2 class="h6 fw-bold mb-0">Daftar User</h2>
+                      <div class="small text-secondary mt-1">Kelola akun, role, dan status pengguna</div>
+                    </div>
                     <form method="get" action="<?= base_url('users') ?>" class="input-group input-group-sm" style="max-width: 260px;">
                       <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
                       <input
@@ -211,7 +295,7 @@
                                 <div class="btn-group btn-group-sm">
                                   <button
                                     type="button"
-                                    class="btn btn-outline-secondary btn-edit-user"
+                                    class="btn btn-outline-success btn-edit-user"
                                     data-bs-toggle="modal"
                                     data-bs-target="#modal-edit-user"
                                     data-id="<?= esc($user['id']) ?>"
