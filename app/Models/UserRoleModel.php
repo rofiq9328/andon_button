@@ -12,7 +12,7 @@ class UserRoleModel extends Model
         'admin'        => 'Admin',
         'supervisor'   => 'Supervisor',
         'user'         => 'User',
-        'pic_audit'    => 'PIC Audit',
+        'pic_audit'    => 'IE Line',
         'petugas_area' => 'Petugas Area (Pendataan)',
         'verifikator'  => 'Verifikator (Pendataan)',
         'viewer'       => 'Viewer (Pendataan)',
