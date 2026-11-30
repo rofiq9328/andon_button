@@ -281,7 +281,7 @@
                               </td>
                               <td><?= esc($user['email'] ?: '-') ?></td>
                               <td>
-                                <span class="badge <?= $roleBadge ?> text-uppercase"><?= esc($user['role']) ?></span>
+                                <span class="badge <?= $roleBadge ?>"><?= esc($roleLabels[$user['role']] ?? $user['role']) ?></span>
                               </td>
                               <td>
                                 <?php if ($user['is_active']): ?>
@@ -422,7 +422,7 @@
                         <div class="d-flex flex-column gap-1 border rounded p-2" id="new-user-roles">
                           <?php foreach ($allRoles as $code => $label): ?>
                             <div class="form-check">
-                              <input class="form-check-input" type="checkbox" name="roles[]" value="<?= esc($code) ?>" id="new-user-role-<?= esc($code) ?>"<?= $code === 'user' && 'new-user' === 'new-user' ? ' checked' : '' ?>>
+                              <input class="form-check-input" type="checkbox" name="roles[]" value="<?= esc($code) ?>" id="new-user-role-<?= esc($code) ?>">
                               <label class="form-check-label" for="new-user-role-<?= esc($code) ?>"><?= esc($label) ?></label>
                             </div>
                           <?php endforeach; ?>
@@ -501,7 +501,7 @@
                         <div class="d-flex flex-column gap-1 border rounded p-2" id="edit-user-roles">
                           <?php foreach ($allRoles as $code => $label): ?>
                             <div class="form-check">
-                              <input class="form-check-input" type="checkbox" name="roles[]" value="<?= esc($code) ?>" id="edit-user-role-<?= esc($code) ?>"<?= $code === 'user' && 'edit-user' === 'new-user' ? ' checked' : '' ?>>
+                              <input class="form-check-input" type="checkbox" name="roles[]" value="<?= esc($code) ?>" id="edit-user-role-<?= esc($code) ?>">
                               <label class="form-check-label" for="edit-user-role-<?= esc($code) ?>"><?= esc($label) ?></label>
                             </div>
                           <?php endforeach; ?>
