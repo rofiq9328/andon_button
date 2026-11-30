@@ -5,6 +5,7 @@ namespace App\Controllers;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Conditional;
@@ -107,9 +108,39 @@ class AuditExportController extends BaseController
             }
             $databaseAt = microtime(true);
 
-            // Template berisi 2 sheet dengan puluhan ribu sel berformat.
-            // Style, merge, dan dropdown harus tetap ikut dimuat.
-            $spreadsheet = IOFactory::load($templatePath);
+            // Template memiliki 2.058 baris berformat; hanya sel di rentang
+            // unit dan SUMMARY yang diperlukan untuk laporan bulan ini.
+            // Tetap baca style, merge, dropdown dan conditional formatting.
+            $unitLastRow = self::FIRST_ROW + max(count($units), 1) - 1;
+            $uniqueLines = array_unique(array_column($units, 'line'));
+            $summaryLastRow = max(33, self::SUM_FIRST + max(count($uniqueLines), 1) - 1);
+
+            $reader = IOFactory::createReader('Xlsx');
+            $reader->setReadFilter(new class($unitLastRow, $summaryLastRow) implements IReadFilter {
+                private int $unitLastRow;
+                private int $summaryLastRow;
+
+                public function __construct(int $unitLastRow, int $summaryLastRow)
+                {
+                    $this->unitLastRow = $unitLastRow;
+                    $this->summaryLastRow = $summaryLastRow;
+                }
+
+                public function readCell(string $columnAddress, int $row, string $worksheetName = ''): bool
+                {
+                    if ($worksheetName === 'NOVEMBER') {
+                        return $row <= $this->unitLastRow;
+                    }
+
+                    if ($worksheetName === 'SUMMARY') {
+                        return $row <= $this->summaryLastRow;
+                    }
+
+                    // Pertahankan isi worksheet tambahan bila template berubah.
+                    return true;
+                }
+            });
+            $spreadsheet = $reader->load($templatePath);
             $templateAt = microtime(true);
 
             $sheet   = $spreadsheet->getSheetByName('NOVEMBER') ?? $spreadsheet->getSheet(0);
@@ -133,17 +164,37 @@ class AuditExportController extends BaseController
             $writer->save('php://output');
             $content = ob_get_clean();
 
-            // Server log shows whether the remaining delay is database,
-            // template loading, sheet filling or XLSX serialization.
-            log_message('info', 'Export Audit Andon {periode}: {units} units; db={db}s template={template}s fill={fill}s save={save}s total={total}s', [
+            $finishedAt = microtime(true);
+            $durationsMs = [
+                'db' => round(($databaseAt - $startedAt) * 1000, 1),
+                'template' => round(($templateAt - $databaseAt) * 1000, 1),
+                'fill' => round(($filledAt - $templateAt) * 1000, 1),
+                'xlsx' => round(($finishedAt - $filledAt) * 1000, 1),
+            ];
+
+            // Durasi tiap tahap terlihat pada DevTools > Network > Timing.
+            // Tetap tersedia walaupun logging info dimatikan di production.
+            $serverTiming = [];
+            foreach ($durationsMs as $phase => $duration) {
+                $serverTiming[] = $phase . ';dur=' . $duration;
+            }
+
+            $totalDuration = round(($finishedAt - $startedAt), 3);
+            log_message('info', 'Export Audit Andon {periode}: {units} unit; durasi {seconds}s; tahap={stages}', [
                 'periode' => $periode,
                 'units' => count($units),
-                'db' => round($databaseAt - $startedAt, 3),
-                'template' => round($templateAt - $databaseAt, 3),
-                'fill' => round($filledAt - $templateAt, 3),
-                'save' => round(microtime(true) - $filledAt, 3),
-                'total' => round(microtime(true) - $startedAt, 3),
+                'seconds' => $totalDuration,
+                'stages' => json_encode($durationsMs),
             ]);
+            if ($totalDuration > 15) {
+                // Logger production biasanya tidak merekam info/warning.
+                log_message('error', '[PERF] Export Audit Andon lambat: {periode}; {units} unit; {seconds}s; tahap={stages}', [
+                    'periode' => $periode,
+                    'units' => count($units),
+                    'seconds' => $totalDuration,
+                    'stages' => json_encode($durationsMs),
+                ]);
+            }
         } catch (\Throwable $e) {
             if (ob_get_level() > 0) {
                 ob_end_clean();
@@ -160,6 +211,7 @@ class AuditExportController extends BaseController
             ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
             ->setHeader('Cache-Control', 'max-age=0')
+            ->setHeader('Server-Timing', implode(', ', $serverTiming))
             ->setBody($content);
     }
 
