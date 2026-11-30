@@ -132,6 +132,67 @@
         padding: .85rem 1rem;
     }
 
+    /* Dropdown native dibatasi styling browser/OS (highlight sering biru).
+       Tampilan custom memakai komponen Bootstrap dan tetap mengirim select asli. */
+    .pic-assignment-entry-card { overflow: visible; }
+
+    .pic-user-toggle {
+        width: 100%;
+        padding: .375rem .75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        border: 1px solid var(--bs-border-color);
+        border-radius: .375rem;
+        font-weight: 400;
+    }
+
+    .pic-user-toggle:hover,
+    .pic-user-toggle:focus,
+    .pic-user-toggle:focus-visible,
+    .pic-user-toggle.show {
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        border-color: var(--bs-success);
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .16);
+    }
+
+    .pic-user-toggle.is-invalid {
+        border-color: var(--bs-danger);
+    }
+
+    .pic-user-menu {
+        width: 100%;
+        max-height: 280px;
+        overflow-y: auto;
+        padding: .35rem;
+        border: 1px solid rgba(25, 135, 84, .3);
+        border-radius: 10px;
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12);
+        background: var(--bs-body-bg);
+    }
+
+    .pic-user-menu .pic-user-option {
+        white-space: normal;
+        border-radius: 7px;
+        padding: .5rem .65rem;
+        color: var(--bs-body-color);
+    }
+
+    .pic-user-menu .pic-user-option:hover,
+    .pic-user-menu .pic-user-option:focus,
+    .pic-user-menu .pic-user-option:active,
+    .pic-user-menu .pic-user-option.active,
+    .pic-user-menu .pic-user-option[aria-checked="true"] {
+        background: var(--bs-success-bg-subtle);
+        color: var(--bs-success-text-emphasis);
+        font-weight: 600;
+        outline: none;
+    }
+
     .pic-assignment-table thead th {
         background: var(--bs-tertiary-bg);
         color: var(--bs-secondary-color);
@@ -197,7 +258,7 @@
             <div class="alert alert-danger shadow-sm"><?= esc(session()->getFlashdata('error')) ?></div>
         <?php endif; ?>
 
-        <div class="card pic-assignment-card shadow-sm mb-3">
+        <div class="card pic-assignment-card pic-assignment-entry-card shadow-sm mb-3">
             <div class="card-header">
                 <h3 class="h6 fw-bold mb-0">Tambah Penugasan</h3>
             </div>
@@ -218,8 +279,9 @@
                         <?= csrf_field() ?>
 
                         <div class="col-md-4">
-                            <label class="form-label fw-bold small">IE LINE</label>
-                            <select name="user_id" class="form-select" required>
+                            <label class="form-label fw-bold small" for="pic-user-select">IE LINE</label>
+                            <!-- Select asli tetap dipakai untuk pengiriman POST dan fallback bila JavaScript mati. -->
+                            <select id="pic-user-select" name="user_id" class="form-select" required>
                                 <option value="">Pilih IE LINE</option>
                                 <?php foreach ($pics as $p): ?>
                                     <option value="<?= (int) $p['id'] ?>" <?= (int) old('user_id') === (int) $p['id'] ? 'selected' : '' ?>>
@@ -227,6 +289,29 @@
                                     </option>
                                 <?php endforeach; ?>
                             </select>
+                            <!-- Pilihan berbasis Bootstrap: warna hover/aktif bisa dikontrol, tidak biru bawaan browser. -->
+                            <div class="dropdown pic-user-picker d-none" id="pic-user-picker">
+                                <button type="button" id="pic-user-toggle"
+                                        class="btn pic-user-toggle dropdown-toggle w-100 text-start"
+                                        data-bs-toggle="dropdown" aria-expanded="false"
+                                        aria-label="Pilih IE LINE">
+                                    <span id="pic-user-label">Pilih IE LINE</span>
+                                </button>
+                                <ul class="dropdown-menu pic-user-menu" aria-labelledby="pic-user-toggle" role="menu">
+                                    <?php foreach ($pics as $p): ?>
+                                        <li role="none">
+                                            <button type="button" class="dropdown-item pic-user-option"
+                                                    role="menuitemradio" aria-checked="false"
+                                                    data-user-id="<?= (int) $p['id'] ?>">
+                                                <?= esc($p['full_name'] ?: $p['username']) ?>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                            <div id="pic-user-error" class="invalid-feedback d-none" role="alert">
+                                Silakan pilih IE LINE terlebih dahulu.
+                            </div>
                         </div>
 
                         <div class="col-12">
@@ -373,6 +458,46 @@
 <?= $this->section('scripts') ?>
 <script>
 (function () {
+    const form = document.getElementById('pic-assignment-form');
+    const nativeSelect = document.getElementById('pic-user-select');
+    const picker = document.getElementById('pic-user-picker');
+    const pickerToggle = document.getElementById('pic-user-toggle');
+    const pickerLabel = document.getElementById('pic-user-label');
+    const pickerError = document.getElementById('pic-user-error');
+
+    // Progressive enhancement: form POST tetap menggunakan name="user_id".
+    // Jika Bootstrap/JavaScript tidak ada, select asli tetap dapat digunakan.
+    if (nativeSelect && picker && pickerToggle && pickerLabel &&
+        typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+        const choices = Array.from(picker.querySelectorAll('.pic-user-option'));
+        function syncPicker() {
+            const selected = nativeSelect.options[nativeSelect.selectedIndex];
+            const hasValue = nativeSelect.value !== '';
+            pickerLabel.textContent = hasValue && selected ? selected.text.trim() : 'Pilih IE LINE';
+            choices.forEach(function (choice) {
+                const isSelected = choice.dataset.userId === nativeSelect.value && hasValue;
+                choice.classList.toggle('active', isSelected);
+                choice.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            });
+            if (hasValue) {
+                pickerToggle.classList.remove('is-invalid');
+                if (pickerError) pickerError.classList.add('d-none');
+            }
+        }
+        choices.forEach(function (choice) {
+            choice.addEventListener('click', function () {
+                nativeSelect.value = choice.dataset.userId;
+                nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                pickerToggle.focus();
+            });
+        });
+        nativeSelect.addEventListener('change', syncPicker);
+        nativeSelect.required = false; // Validasi dilakukan pada tombol yang terlihat.
+        nativeSelect.classList.add('d-none');
+        picker.classList.remove('d-none');
+        syncPicker();
+    }
+
     const grid = document.getElementById('pic-line-grid');
     if (!grid) return;
 
@@ -380,8 +505,6 @@
     const countEl = document.getElementById('pic-line-selected-count');
     const selectAllBtn = document.getElementById('pic-line-select-all');
     const clearBtn = document.getElementById('pic-line-clear');
-    const form = document.getElementById('pic-assignment-form');
-
     function updateCount() {
         const selected = checkboxes.filter(function (checkbox) {
             return checkbox.checked && !checkbox.disabled;
@@ -414,6 +537,19 @@
 
     if (form) {
         form.addEventListener('submit', function (event) {
+            if (nativeSelect && !nativeSelect.value) {
+                event.preventDefault();
+                if (picker && !picker.classList.contains('d-none')) {
+                    pickerToggle.classList.add('is-invalid');
+                    if (pickerError) pickerError.classList.remove('d-none');
+                    pickerToggle.focus();
+                    bootstrap.Dropdown.getOrCreateInstance(pickerToggle).show();
+                } else {
+                    nativeSelect.reportValidity();
+                }
+                return;
+            }
+
             const selected = checkboxes.some(function (checkbox) {
                 return checkbox.checked && !checkbox.disabled;
             });
