@@ -85,21 +85,32 @@ class AuditExportController extends BaseController
         $monthName = self::MONTHS[(int) $month - 1];
 
         try {
-            $units = db_connect()->table('audit_andon_units')
+            $startedAt = microtime(true);
+            $db = db_connect();
+            // Hanya kolom yang digunakan Excel; jangan memuat id, catatan,
+            // timestamp, dan field sesi yang tidak dipakai oleh export.
+            $units = $db->table('audit_andon_units')
+                ->select('line, line_no')
                 ->orderBy('line', 'ASC')
                 ->orderBy('line_no', 'ASC')
                 ->get()
                 ->getResultArray();
 
             $details = [];
-            foreach (db_connect()->table('audit_andon_detail')
+            $detailColumns = array_merge(['line', 'line_no'], array_values(self::COLUMNS));
+            foreach ($db->table('audit_andon_detail')
+                         ->select(implode(', ', $detailColumns))
                          ->where('periode', $periode)
                          ->get()
                          ->getResultArray() as $d) {
                 $details[$d['line'] . '-' . $d['line_no']] = $d;
             }
+            $databaseAt = microtime(true);
 
+            // Template berisi 2 sheet dengan puluhan ribu sel berformat.
+            // Style, merge, dan dropdown harus tetap ikut dimuat.
             $spreadsheet = IOFactory::load($templatePath);
+            $templateAt = microtime(true);
 
             $sheet   = $spreadsheet->getSheetByName('NOVEMBER') ?? $spreadsheet->getSheet(0);
             $summary = $spreadsheet->getSheetByName('SUMMARY');
@@ -110,6 +121,7 @@ class AuditExportController extends BaseController
             $sheet->setTitle($monthName);
             $this->fillUnits($sheet, $year, $units, $details);
             $this->fillSummary($summary, $year, $monthName, $units);
+            $filledAt = microtime(true);
 
             $spreadsheet->setActiveSheetIndex(0);
 
@@ -120,6 +132,18 @@ class AuditExportController extends BaseController
             ob_start();
             $writer->save('php://output');
             $content = ob_get_clean();
+
+            // Server log shows whether the remaining delay is database,
+            // template loading, sheet filling or XLSX serialization.
+            log_message('info', 'Export Audit Andon {periode}: {units} units; db={db}s template={template}s fill={fill}s save={save}s total={total}s', [
+                'periode' => $periode,
+                'units' => count($units),
+                'db' => round($databaseAt - $startedAt, 3),
+                'template' => round($templateAt - $databaseAt, 3),
+                'fill' => round($filledAt - $templateAt, 3),
+                'save' => round(microtime(true) - $filledAt, 3),
+                'total' => round(microtime(true) - $startedAt, 3),
+            ]);
         } catch (\Throwable $e) {
             if (ob_get_level() > 0) {
                 ob_end_clean();
@@ -140,6 +164,44 @@ class AuditExportController extends BaseController
     }
 
     /**
+     * Reset area data template tanpa membuat/menulis ulang puluhan ribu sel kosong.
+     * Periksa style merah lewat XF index (74 style dalam template saat ini),
+     * bukan memanggil getStyle() 13 kali untuk setiap baris kosong.
+     */
+    private function clearTemplateUnits(Worksheet $sheet, int $lastRow): void
+    {
+        $redStyleIds = [];
+        foreach ($sheet->getParent()->getCellXfCollection() as $id => $style) {
+            $fill = $style->getFill();
+            if ($fill->getFillType() !== Fill::FILL_NONE
+                && $fill->getStartColor()->getARGB() === 'FFFFC7CE') {
+                $redStyleIds[(int) $id] = true;
+            }
+        }
+
+        // getCoordinates() hanya mengembalikan sel yang sudah ada pada template.
+        // Tidak ada getCell() untuk koordinat kosong di luar template.
+        foreach ($sheet->getCellCollection()->getCoordinates() as $coordinate) {
+            if (!preg_match('/^([A-O])([1-9][0-9]*)$/', $coordinate, $match)
+                || (int) $match[2] < self::FIRST_ROW) {
+                continue;
+            }
+
+            $cell = $sheet->getCell($coordinate);
+            if ($cell->getValue() !== null) {
+                $cell->setValueExplicit(null, DataType::TYPE_NULL);
+            }
+
+            // Jangan bawa warna merah statis dari hasil bulan di template.
+            // Batasi ke baris export sekarang, sama seperti kode sebelumnya.
+            if ($match[1] >= 'C' && (int) $match[2] <= $lastRow
+                && isset($redStyleIds[$cell->getXfIndex()])) {
+                $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_NONE);
+            }
+        }
+    }
+
+    /**
      * Isi sheet bulan. Format dari template dipertahankan.
      */
     private function fillUnits(Worksheet $sheet, string $year, array $units, array $details): void
@@ -147,13 +209,10 @@ class AuditExportController extends BaseController
         $sheet->setCellValue('H1', 'DATA REKAN ANDON ' . $year);
         $sheet->setCellValue('N4', date('d/m/Y'));
 
-        // Kosongkan hanya sampai baris terakhir yang berisi data; baris yang hanya berformat tidak perlu diproses.
-        $oldLast = max($sheet->getHighestDataRow(), self::FIRST_ROW);
-        for ($r = self::FIRST_ROW; $r <= $oldLast; $r++) {
-            foreach (range('A', 'O') as $col) {
-                $sheet->getCell($col . $r)->setValueExplicit(null, DataType::TYPE_NULL);
-            }
-        }
+        $lastRow = self::FIRST_ROW + max(count($units), 1) - 1;
+        // Template menyimpan puluhan ribu cell, kebanyakan kosong tetapi berformat.
+        // Jangan tulis null ke semuanya atau buat ulang style cell yang kosong.
+        $this->clearTemplateUnits($sheet, $lastRow);
 
         $fields = array_values(self::COLUMNS);
         $rows   = [];
@@ -176,18 +235,6 @@ class AuditExportController extends BaseController
 
         if (!empty($rows)) {
             $sheet->fromArray($rows, null, 'A' . self::FIRST_ROW, false);
-        }
-
-        $lastRow = self::FIRST_ROW + max(count($units), 1) - 1;
-
-        // Hapus warna merah tetap dari template (sisa data lama)
-        for ($r = self::FIRST_ROW; $r <= $lastRow; $r++) {
-            foreach (range('C', 'O') as $col) {
-                $fill = $sheet->getCell($col . $r)->getStyle()->getFill();
-                if ($fill->getFillType() !== Fill::FILL_NONE && $fill->getStartColor()->getARGB() === 'FFFFC7CE') {
-                    $fill->setFillType(Fill::FILL_NONE);
-                }
-            }
         }
 
         // Aturan kondisional dari template dipertahankan untuk semua line
@@ -274,11 +321,19 @@ class AuditExportController extends BaseController
             }
         }
 
-        // Kosongkan isi lama area per-line
-        $clearTo = max($q, $s->getHighestRow());
-        for ($r = $p; $r <= $clearTo; $r++) {
-            foreach (['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'] as $col) {
-                $s->getCell($col . $r)->setValueExplicit(null, DataType::TYPE_NULL);
+        // Hanya hapus sel yang benar-benar berisi data/formula.
+        // Baris summary yang sekadar memiliki style jangan ditulis ulang.
+        $clearColumns = array_fill_keys(['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'], true);
+        foreach ($s->getCellCollection()->getCoordinates() as $coordinate) {
+            if (!preg_match('/^([A-M])([1-9][0-9]*)$/', $coordinate, $match)
+                || (int) $match[2] < $p
+                || !isset($clearColumns[$match[1]])) {
+                continue;
+            }
+
+            $cell = $s->getCell($coordinate);
+            if ($cell->getValue() !== null) {
+                $cell->setValueExplicit(null, DataType::TYPE_NULL);
             }
         }
 
