@@ -264,6 +264,28 @@ $masterMenus = [
     padding-bottom: .40rem;
 }
 
+/* Saat sidebar sengaja dikecilkan dengan tombol hamburger,
+   tampilkan hanya empat ikon modul; sembunyikan seluruh submenu.
+   Submenu tetap menyimpan state dan muncul kembali saat sidebar dibesarkan. */
+@media (min-width: 992px) {
+    body.sidebar-mini.sidebar-collapse #navigation .nav-treeview {
+        display: none !important;
+    }
+    body.sidebar-mini.sidebar-collapse #navigation > .nav-item > .nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        min-height: 44px;
+        margin: 4px auto;
+        padding: .55rem;
+        border-radius: 10px;
+    }
+    body.sidebar-mini.sidebar-collapse #navigation > .nav-item > .nav-link > .nav-icon {
+        margin: 0 !important;
+    }
+}
+
 /* Hanya halaman tujuan yang memiliki highlight hijau dan indikator kiri. */
 #navigation .nav-treeview a.nav-link.active:not([href="#"]),
 #navigation .nav-treeview a.nav-link.is-current-page {
