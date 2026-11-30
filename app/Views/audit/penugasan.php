@@ -40,6 +40,11 @@
         user-select: none;
     }
 
+    .pic-line-option:hover:not(.is-assigned) {
+        border-color: rgba(25, 135, 84, .42);
+        background: rgba(25, 135, 84, .045);
+    }
+
     .pic-line-option:has(input:checked) {
         border-color: var(--bs-success);
         background: rgba(25, 135, 84, 0.09);
@@ -55,6 +60,19 @@
     .pic-line-option .form-check-input {
         margin: 0;
         flex: 0 0 auto;
+        accent-color: var(--bs-success);
+    }
+
+    /* Bootstrap's default checked/focus color is blue: keep all form states green. */
+    .pic-line-option .form-check-input:checked {
+        background-color: var(--bs-success);
+        border-color: var(--bs-success);
+    }
+
+    .pic-line-option .form-check-input:focus,
+    .pic-assignment-page .form-select:focus {
+        border-color: var(--bs-success);
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .16);
     }
 
     .pic-line-option .line-name {
@@ -101,6 +119,42 @@
         background: var(--bs-secondary-bg);
     }
 
+    .pic-assignment-card {
+        border: 1px solid var(--bs-border-color);
+        border-top: 3px solid var(--bs-success);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .pic-assignment-card .card-header {
+        background: var(--bs-body-bg);
+        border-bottom: 1px solid var(--bs-border-color);
+        padding: .85rem 1rem;
+    }
+
+    .pic-assignment-table thead th {
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-secondary-color);
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        white-space: nowrap;
+    }
+
+    .pic-assignment-table td { font-size: .86rem; }
+
+    .pic-line-range-badge {
+        display: inline-block;
+        padding: .35rem .6rem;
+        border: 1px solid rgba(25, 135, 84, .18);
+        border-radius: 7px;
+        background: var(--bs-success-bg-subtle);
+        color: var(--bs-success-text-emphasis);
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
     @media (max-width: 575.98px) {
         .pic-line-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -116,11 +170,13 @@
 <!--begin::App Content Header-->
 <div class="app-content-header">
     <div class="container-fluid">
-        <div class="row align-items-center">
-            <div class="col-sm-6">
-                <h1 class="mb-0 fs-3">PENUGASAN IE LINE</h1>
+        <div class="row align-items-center g-2">
+            <div class="col-md-8">
+                <div class="text-secondary small text-uppercase fw-semibold">Audit Andon / Pengaturan PIC</div>
+                <h1 class="mb-1 fs-3">PENUGASAN IE LINE</h1>
+                <div class="small text-secondary">Atur PIC dan line yang menjadi tanggung jawab audit.</div>
             </div>
-            <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+            <div class="col-md-4 text-md-end">
                 <a href="<?= base_url('audit-andon') ?>" class="btn btn-outline-secondary btn-sm fw-bold shadow-sm">
                     <i class="fa-solid fa-arrow-left me-1"></i> AUDIT ANDON
                 </a>
@@ -132,7 +188,7 @@
 
 <!--begin::App Content-->
 <div class="app-content">
-    <div class="container-fluid">
+    <div class="container-fluid pic-assignment-page">
 
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success shadow-sm"><?= esc(session()->getFlashdata('success')) ?></div>
@@ -141,13 +197,13 @@
             <div class="alert alert-danger shadow-sm"><?= esc(session()->getFlashdata('error')) ?></div>
         <?php endif; ?>
 
-        <div class="card card-outline card-success shadow-sm mb-3">
+        <div class="card pic-assignment-card shadow-sm mb-3">
             <div class="card-header">
-                <h3 class="card-title fw-bold text-dark mb-0">Tambah Penugasan</h3>
+                <h3 class="h6 fw-bold mb-0">Tambah Penugasan</h3>
             </div>
             <div class="card-body">
                 <?php if (empty($pics)): ?>
-                    <div class="alert alert-info mb-0">
+                    <div class="alert alert-secondary mb-0">
                         Belum ada user dengan role IE LINE. Buat dulu lewat menu User Management.
                     </div>
                 <?php else: ?>
@@ -233,18 +289,18 @@
                                 <i class="fa-solid fa-plus me-1"></i> SIMPAN PENUGASAN
                             </button>
                         </div>
-                    </form>             </form>
+                    </form>
                 <?php endif; ?>
             </div>
         </div>
 
-        <div class="card card-outline card-success shadow-sm">
+        <div class="card pic-assignment-card shadow-sm">
             <div class="card-header">
-                <h3 class="card-title fw-bold text-dark mb-0">Daftar Penugasan</h3>
+                <h3 class="h6 fw-bold mb-0">Daftar Penugasan</h3>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 pic-assignment-table">
                         <thead class="table-light">
                             <tr>
                                 <th>IE LINE</th>
@@ -274,7 +330,7 @@
                                         <tr>
                                             <td class="fw-bold text-dark"><?= $nama ?></td>
                                             <td>
-                                                <span class="badge text-bg-info">
+                                                <span class="pic-line-range-badge">
                                                     <?php if ((int) $r['line_from'] === (int) $r['line_to']): ?>
                                                         LINE <?= (int) $r['line_from'] ?>
                                                     <?php else: ?>
