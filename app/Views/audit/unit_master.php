@@ -335,7 +335,7 @@
         const rows = Array.from(document.querySelectorAll('.audit-unit-row'));
         const emptyRow = document.getElementById('audit-unit-search-empty');
         searchInput.addEventListener('input', function () {
-            const q = searchInput.value.trim().toLowerCase().replace(/^line\\s*/, '');
+            const q = searchInput.value.trim().toLowerCase().replace(/^line\s*/, '');
             let visible = 0;
             rows.forEach(function (row) {
                 const match = q === '' || String(row.dataset.line).includes(q);
