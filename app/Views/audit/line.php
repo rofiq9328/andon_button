@@ -3,738 +3,77 @@
 <?= $this->section('styles') ?>
 <?= $this->include('audit/_styles') ?>
 <style>
-    /* ===== Tabel input: batas jelas dan header tetap terlihat ===== */
-    .audit-table {
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-
-    .audit-table th,
-    .audit-table td {
-        border-bottom: 1px solid var(--bs-border-color);
-        border-right: 1px solid var(--bs-border-color-translucent);
-        padding: 0.3rem 0.4rem;
-    }
-
-    .audit-table thead tr:nth-child(1) th {
-        position: sticky;
-        top: 0;
-        z-index: 3;
-        height: 34px;
-        background-color: var(--bs-tertiary-bg);
-        border-top: 0;
-    }
-
-    .audit-table thead tr:nth-child(2) th {
-        position: sticky;
-        top: 34px;
-        z-index: 3;
-        height: 30px;
-        background-color: var(--bs-body-bg);
-        box-shadow: inset 0 -2px 0 var(--bs-border-color);
-    }
-
-    .audit-table thead th.grp-head {
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--bs-body-color);
-    }
-
-    .audit-table thead th.grp-head i {
-        color: var(--bs-secondary-color);
-        margin-right: 0.35rem;
-    }
-
-    .audit-table thead th.grp-head.grp-alt {
-        background-color: var(--bs-secondary-bg);
-    }
-
-    .audit-table thead th.col-label {
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--bs-secondary-color);
-    }
-
-    .audit-table th.grp-start,
-    .audit-table td.grp-start {
-        border-left: 2px solid var(--bs-secondary-color) !important;
-    }
-
-    .audit-table td.grp-alt {
-        background-color: var(--bs-tertiary-bg);
-    }
-
-    .audit-table td.cell-ok {
-        background-color: rgba(25, 135, 84, 0.13);
-    }
-
-    .audit-table td.cell-bad {
-        background-color: rgba(220, 53, 69, 0.15);
-    }
-
-    .audit-table td.cell-empty {
-        background-image: none;
-        background-color: var(--bs-tertiary-bg);
-    }
-
-    .audit-table .sticky-col {
-        position: sticky;
-        left: 0;
-        z-index: 2;
-        border-right: 2px solid var(--bs-border-color);
-        min-width: 92px;
-    }
-
-    .audit-table thead th.sticky-col {
-        z-index: 5;
-    }
-
-    .audit-table tbody tr:hover .sticky-col {
-        background-color: var(--bs-tertiary-bg) !important;
-    }
-
-    .audit-table tr[data-state="ok"] .sticky-col      { box-shadow: inset 4px 0 0 var(--bs-success); }
-    .audit-table tr[data-state="bad"] .sticky-col     { box-shadow: inset 4px 0 0 var(--bs-danger); }
-    .audit-table tr[data-state="partial"] .sticky-col { box-shadow: inset 4px 0 0 var(--bs-warning); }
-    .audit-table tr[data-state="empty"] .sticky-col   { box-shadow: inset 4px 0 0 var(--bs-secondary); }
-
-    /* ===== Tombol pilihan ===== */
-    .audit-table .btn-group .btn {
-        min-width: 54px;
-        font-size: 0.68rem;
-        font-weight: 600;
-        padding: 0.15rem 0.35rem;
-        white-space: nowrap;
-    }
-
-    .audit-table .btn-group .btn i {
-        font-size: 0.55rem;
-        margin-right: 0.15rem;
-    }
-
-    /* ===== Indikator 13 kolom per unit ===== */
-    .seg-bar {
-        display: flex;
-        gap: 1px;
-        margin-top: 0.25rem;
-    }
-
-    .seg-bar span {
-        width: 4px;
-        height: 8px;
-        border-radius: 2px;
-        background-color: var(--bs-secondary-bg);
-        transition: background-color 0.2s;
-    }
-
-    .seg-bar span.seg-ok  { background-color: var(--bs-success); }
-    .seg-bar span.seg-bad { background-color: var(--bs-danger); }
-
-    .unit-no {
-        font-size: 0.85rem;
-    }
-
-    .unit-count {
-        font-size: 0.65rem;
-        color: var(--bs-secondary-color);
-        font-variant-numeric: tabular-nums;
-        margin-top: 0;
-    }
-
-    /* Area tabel dan toolbar lebih ringkas */
-    .audit-wrap {
-        max-height: 64vh;
-    }
-
-    .audit-toolbar {
-        padding: 0.6rem 0.8rem;
-    }
-
-    .audit-toolbar .status-pill {
-        padding: 0.2rem 0.6rem;
-    }
-
-    /* ===== Versi lebih kecil ===== */
-    .audit-wrap {
-        max-height: 60vh;
-    }
-
-    .audit-toolbar {
-        padding: 0.45rem 0.6rem;
-    }
-
-    .audit-toolbar .status-pill {
-        font-size: 0.7rem;
-    }
-
-    .audit-toolbar .btn-sm,
-    .audit-toolbar .form-select-sm {
-        font-size: 0.7rem;
-        padding-top: 0.12rem;
-        padding-bottom: 0.12rem;
-    }
-
-    .audit-table th,
-    .audit-table td {
-        padding: 0.15rem 0.3rem;
-    }
-
-    .audit-table thead tr:nth-child(1) th {
-        height: 26px;
-    }
-
-    .audit-table thead tr:nth-child(2) th {
-        top: 26px;
-        height: 48px;
-    }
-
-    .audit-table thead th.grp-head {
-        font-size: 0.6rem;
-    }
-
-    .audit-table thead th.col-label {
-        font-size: 0.6rem;
-    }
-
-    .audit-table .sticky-col {
-        min-width: 74px;
-    }
-
-    .audit-table .btn-group .btn {
-        min-width: 44px;
-        font-size: 0.6rem;
-        padding: 0.05rem 0.2rem;
-        line-height: 1.4;
-    }
-
-    .audit-table .btn-group .btn i {
-        font-size: 0.48rem;
-        margin-right: 0.1rem;
-    }
-
-    .seg-bar {
-        margin-top: 0.15rem;
-    }
-
-    .seg-bar span {
-        width: 3px;
-        height: 6px;
-    }
-
-    .unit-no {
-        font-size: 0.75rem;
-    }
-
-    .unit-count {
-        font-size: 0.56rem;
-    }
-
-    .audit-table .led-dot {
-        width: 8px;
-        height: 8px;
-    }
-
-    .audit-card > .card-footer {
-        padding: 0.25rem 0.6rem;
-        font-size: 0.65rem;
-    }
-    /* ===== Per-cell visual refinement (layout and input behavior unchanged) ===== */
-    .audit-table td[data-field] {
-        padding: 0.2rem 0.24rem;
-        border: 1px solid rgba(108, 117, 125, 0.38);
-        border-radius: 7px;
-        background-clip: padding-box;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-        vertical-align: middle;
-    }
-
-    .audit-table td[data-field].cell-empty {
-        background-color: rgba(108, 117, 125, 0.065);
-        border-color: rgba(108, 117, 125, 0.38);
-    }
-
-    .audit-table td[data-field].cell-ok {
-        background-color: rgba(25, 135, 84, 0.085);
-        border-color: rgba(25, 135, 84, 0.42);
-    }
-
-    .audit-table td[data-field].cell-bad {
-        background-color: rgba(220, 53, 69, 0.09);
-        border-color: rgba(220, 53, 69, 0.44);
-    }
-
-    .audit-table td[data-field] .btn-group {
-        display: inline-flex;
-        gap: 2px;
-        padding: 2px;
-        border: 1px solid rgba(108, 117, 125, 0.24);
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.52);
-    }
-
-    .audit-table td[data-field] .btn-group .btn {
-        min-width: 42px;
-        border-radius: 4px;
-    }
-
-    .audit-table td[data-field].cell-ok .btn-group {
-        border-color: rgba(25, 135, 84, 0.22);
-    }
-
-    .audit-table td[data-field].cell-bad .btn-group {
-        border-color: rgba(220, 53, 69, 0.24);
-    }
-
-    
-    /* Jarak tipis antar cell pemeriksaan, tanpa mengubah struktur tabel. */
-    .audit-table td[data-field] {
-        border: 2px solid var(--bs-body-bg) !important;
-        border-radius: 6px;
-        background-clip: padding-box;
-        box-shadow: inset 0 0 0 1px rgba(108, 117, 125, 0.30);
-    }
-
-    .audit-table td[data-field].grp-start {
-        border-left: 3px solid var(--bs-secondary-color) !important;
-    }
-
-    .audit-table .audit-column-header {
-        min-width: 100px;
-        padding: 0.28rem 0.2rem !important;
-        vertical-align: middle;
-    }
-
-    .audit-column-title {
-        margin-bottom: 0.18rem;
-        line-height: 1.15;
-        white-space: nowrap;
-    }
-
-    .audit-column-actions {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 2px;
-    }
-
-    /* Header tabel: seluruh judul kapital dan tebal. Warna hanya pada sel nama grup. */
-    .audit-table thead th {
-        text-transform: uppercase !important;
-        font-weight: 800 !important;
-        letter-spacing: 0.055em;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-material {
-        background: #dc3545 !important;
-        color: #fff !important;
-        border-bottom: 2px solid #b02a37;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-mekanik {
-        background: #ffc107 !important;
-        color: #332701 !important;
-        border-bottom: 2px solid #d39e00;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-qc {
-        background: #198754 !important;
-        color: #fff !important;
-        border-bottom: 2px solid #146c43;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-spv {
-        background: #0d6efd !important;
-        color: #fff !important;
-        border-bottom: 2px solid #0a58ca;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-material i,
-    .audit-table thead tr:first-child th.grp-head.grp-qc i,
-    .audit-table thead tr:first-child th.grp-head.grp-spv i {
-        color: inherit;
-    }
-
-    .audit-table thead tr:first-child th.grp-head.grp-mekanik i {
-        color: inherit;
-    }
-
-    .audit-column-title {
-        font-weight: 800;
-    }
-
-    .audit-column-actions .btn {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 28px;
-        padding: 0.18rem 0.2rem;
-        border-width: 1px;
-        border-radius: 6px !important;
-        font-size: 0.59rem;
-        font-weight: 800;
-        line-height: 1.2;
-        letter-spacing: 0.015em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        box-shadow: 0 1px 2px rgba(33, 37, 41, 0.10);
-        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-    }
-
-    .audit-column-actions .btn:hover {
-        box-shadow: 0 2px 5px rgba(33, 37, 41, 0.16);
-        transform: translateY(-1px);
-    }
-
-    .audit-column-actions .btn:active {
-        transform: translateY(0);
-        box-shadow: none;
-    }
-
-    .audit-column-actions .btn-outline-success {
-        background: rgba(25, 135, 84, 0.07);
-    }
-
-    .audit-column-actions .btn-outline-danger {
-        background: rgba(220, 53, 69, 0.07);
-    }
-
-
-    /* ===== Mode ringkas PC: tabel mengikuti area layar ===== */
-    @media (min-width: 1200px) {
-        .app-content-header {
-            padding-top: 0.35rem;
-            padding-bottom: 0.2rem;
-        }
-
-        .app-content-header .container-fluid,
-        .app-content > .container-fluid {
-            padding-left: 0.55rem;
-            padding-right: 0.55rem;
-        }
-
-        .app-content-header h1 {
-            font-size: 1.2rem !important;
-            line-height: 1.15;
-        }
-
-        .app-content-header .text-secondary.small {
-            font-size: 0.68rem;
-        }
-
-        .app-content {
-            padding-top: 0.2rem;
-            padding-bottom: 0.35rem;
-        }
-
-        .audit-card {
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 205px);
-            min-height: 360px;
-            border-radius: 8px;
-        }
-
-        .audit-card > .card-body {
-            flex: 1 1 auto;
-            min-height: 0;
-        }
-
-        .audit-wrap {
-            height: 100%;
-            max-height: none;
-            overflow: auto;
-        }
-
-        .audit-table {
-            width: 100%;
-            table-layout: fixed;
-            font-size: 0.62rem;
-        }
-
-        .audit-table th,
-        .audit-table td {
-            padding: 0.08rem 0.08rem;
-        }
-
-        .audit-table th:first-child,
-        .audit-table td:first-child {
-            width: 46px;
-            min-width: 46px;
-        }
-
-        .audit-table thead tr:first-child th {
-            height: 24px;
-            font-size: 0.57rem;
-        }
-
-        .audit-table thead tr:nth-child(2) th {
-            top: 24px;
-            height: 40px;
-            font-size: 0.53rem;
-        }
-
-        .audit-table thead th.grp-head {
-            font-size: 0.58rem;
-            letter-spacing: 0.025em;
-        }
-
-        .audit-table thead th.col-label {
-            font-size: 0.52rem;
-            letter-spacing: 0.015em;
-        }
-
-        .audit-table .audit-column-header {
-            min-width: 0 !important;
-            padding: 0.12rem 0.06rem !important;
-        }
-
-        .audit-column-title {
-            margin-bottom: 0.1rem;
-            font-size: 0.54rem;
-            line-height: 1.05;
-        }
-
-        .audit-column-actions {
-            gap: 1px;
-        }
-
-        .audit-column-actions .btn {
-            min-width: 0;
-            min-height: 21px;
-            padding: 0.08rem 0.04rem;
-            font-size: 0.47rem;
-            line-height: 1.05;
-            letter-spacing: 0;
-            white-space: normal;
-            overflow-wrap: anywhere;
-            border-radius: 4px !important;
-        }
-
-        .audit-table td[data-field] {
-            padding: 0.1rem 0.06rem;
-            border-width: 1px !important;
-            border-radius: 4px;
-        }
-
-        .audit-table td[data-field] .btn-group {
-            display: flex;
-            width: 100%;
-            gap: 1px;
-            padding: 1px;
-            border-radius: 4px;
-        }
-
-        .audit-table td[data-field] .btn-group .btn {
-            flex: 1 1 50%;
-            min-width: 0;
-            padding: 0.08rem 0.02rem;
-            font-size: 0.49rem;
-            line-height: 1.05;
-            white-space: normal;
-            overflow-wrap: anywhere;
-            border-radius: 3px;
-        }
-
-        .audit-table td[data-field] .btn-group .btn i {
-            display: none;
-        }
-
-        .audit-table .sticky-col {
-            min-width: 46px;
-        }
-
-        .unit-no {
-            font-size: 0.66rem;
-        }
 
-        .audit-card > .card-footer {
-            flex: 0 0 auto;
-            padding: 0.18rem 0.45rem;
-            font-size: 0.56rem;
-            line-height: 1.2;
-        }
+    /* Audit unit: fokus progres, tampilan ringan, kontrol cukup besar. */
+    .audit-card { border:1px solid var(--bs-border-color); border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(15,23,42,.05); background:var(--bs-body-bg); }
+    .audit-panel-head { padding:.9rem 1rem; border-bottom:1px solid var(--bs-border-color); background:var(--bs-body-bg); }
+    .audit-panel-top { display:flex; flex-wrap:wrap; align-items:center; gap:.9rem; }
+    .audit-progress-label { color:var(--bs-secondary-color); font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .audit-progress-count { font-size:1.45rem; font-weight:750; line-height:1.4; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .audit-progress-meter { min-width:130px; height:8px; border-radius:999px; background:var(--bs-tertiary-bg); overflow:hidden; }
+    .audit-progress-meter .progress-bar { height:100%; background:var(--bs-success); transition:width .15s linear; }
+    .audit-save-indicator { margin-left:auto; padding:.33rem .65rem; border-radius:7px; font-size:.78rem; font-weight:600; white-space:nowrap; }
+    .audit-save-indicator.is-idle { color:var(--bs-secondary-color); background:var(--bs-tertiary-bg); }
+    .audit-save-indicator.is-saving { color:var(--bs-info-text-emphasis); background:var(--bs-info-bg-subtle); }
+    .audit-save-indicator.is-saved { color:var(--bs-success-text-emphasis); background:var(--bs-success-bg-subtle); }
+    .audit-save-indicator.is-error { color:var(--bs-danger-text-emphasis); background:var(--bs-danger-bg-subtle); }
+    .audit-retry[hidden] { display:none !important; }
+    .audit-panel-filters { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.8rem; }
+    .audit-panel-filters .form-control, .audit-panel-filters .form-select { font-size:.82rem; border-color:var(--bs-border-color); }
+    .audit-panel-filters .form-control:focus, .audit-panel-filters .form-select:focus { border-color:var(--bs-success); box-shadow:0 0 0 .15rem rgba(25,135,84,.12); }
+    .audit-unit-search { width:190px; max-width:100%; }
+    .audit-status-filter { width:157px; }
+    .audit-group-filter { width:178px; }
+    .audit-filter-count { margin-left:auto; color:var(--bs-secondary-color); font-size:.74rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .audit-wrap { max-height:68vh; overflow:auto; overscroll-behavior:contain; }
+    .audit-table { width:max-content; min-width:100%; margin:0; border-collapse:separate; border-spacing:0; table-layout:auto; font-size:.75rem; }
+    .audit-table thead th { text-align:center; vertical-align:middle; font-weight:700; border-right:1px solid var(--bs-border-color); border-bottom:1px solid var(--bs-border-color); color:var(--bs-body-color); white-space:nowrap; }
+    .audit-table thead tr:first-child th { position:sticky; top:0; z-index:5; height:36px; padding:.42rem .5rem; background:var(--bs-tertiary-bg); font-size:.72rem; text-transform:uppercase; letter-spacing:.02em; }
+    .audit-table thead tr:nth-child(2) th { position:sticky; top:36px; z-index:5; padding:.4rem .3rem; background:var(--bs-body-bg); font-size:.72rem; }
+    .audit-table thead tr:first-child .grp-head i { margin-right:.32rem; color:var(--bs-secondary-color); }
+    .audit-table thead .grp-head.grp-material { box-shadow:inset 0 3px 0 #caa5a5; }
+    .audit-table thead .grp-head.grp-mekanik { box-shadow:inset 0 3px 0 #dbc17c; }
+    .audit-table thead .grp-head.grp-qc { box-shadow:inset 0 3px 0 #93bda5; }
+    .audit-table thead .grp-head.grp-spv { box-shadow:inset 0 3px 0 #9ab6d7; }
+    .audit-table .audit-column-header, .audit-table td[data-field] { min-width:114px; }
+    .audit-column-title { font-size:.72rem; font-weight:700; line-height:1.2; margin-bottom:.3rem; }
+    .audit-column-actions { display:flex; justify-content:center; gap:.2rem; }
+    .audit-column-actions .btn { flex:1 1 auto; min-width:0; min-height:25px; font-size:.64rem; font-weight:700; padding:.18rem .27rem; border-radius:5px !important; white-space:nowrap; box-shadow:none; }
+    .audit-table th.grp-start, .audit-table td.grp-start { border-left:2px solid var(--bs-border-color) !important; }
+    .audit-table tbody td { padding:.28rem .34rem; border-bottom:1px solid var(--bs-border-color); border-right:1px solid var(--bs-border-color); white-space:nowrap; vertical-align:middle; background-image:none !important; }
+    .audit-table .sticky-col { position:sticky; left:0; z-index:3; width:78px; min-width:78px; text-align:center; border-right:2px solid var(--bs-border-color); background:var(--bs-body-bg) !important; }
+    .audit-table thead th.sticky-col { z-index:7; }
+    .audit-table tbody tr[data-audit-complete="1"] .sticky-col { border-left:3px solid var(--bs-success); }
+    .unit-no { font-size:.84rem; font-weight:750; font-variant-numeric:tabular-nums; }
+    .audit-table td[data-field] { text-align:center; padding:.28rem .32rem; background-image:none !important; box-shadow:none !important; }
+    .audit-table td[data-field].cell-empty { background:var(--bs-body-bg); }
+    .audit-table td[data-field].cell-ok { background:rgba(25,135,84,.055); }
+    .audit-table td[data-field].cell-bad { background:rgba(220,53,69,.055); }
+    .audit-toggle { display:inline-flex; align-items:center; justify-content:center; width:100%; min-height:32px; padding:.25rem .35rem; border-radius:6px; background:var(--bs-tertiary-bg); color:var(--bs-secondary-color); border:1px solid var(--bs-border-color); font-size:.73rem; font-weight:700; line-height:1.15; white-space:nowrap; cursor:pointer; touch-action:manipulation; box-shadow:none !important; transition:none !important; }
+    .audit-toggle.audit-toggle-ok { color:var(--bs-success-text-emphasis); background:var(--bs-success-bg-subtle); border-color:rgba(25,135,84,.28); }
+    .audit-toggle.audit-toggle-bad { color:var(--bs-danger-text-emphasis); background:var(--bs-danger-bg-subtle); border-color:rgba(220,53,69,.28); }
+    .audit-toggle:focus-visible { outline:2px solid var(--bs-success); outline-offset:1px; }
+    .audit-toggle:disabled { cursor:default; opacity:.8; }
+    .audit-table [hidden], .audit-table tr[hidden] { display:none !important; }
+    .audit-table.audit-group-focus { width:100%; min-width:100%; table-layout:fixed; }
+    .audit-table.audit-group-focus td[data-field], .audit-table.audit-group-focus .audit-column-header { min-width:0; }
+    .audit-table.audit-group-focus .audit-toggle { max-width:250px; }
+    .audit-filter-empty { padding:1rem; color:var(--bs-secondary-color); text-align:center; font-size:.82rem; }
+    .audit-card > .card-footer { padding:.55rem 1rem; font-size:.73rem; color:var(--bs-secondary-color); border-top:1px solid var(--bs-border-color); background:var(--bs-body-bg); }
+    @media (min-width:1200px) { .audit-wrap { max-height:calc(100vh - 302px); min-height:280px; } .app-content-header { padding-top:.45rem; padding-bottom:.25rem; } }
+    @media (max-width:767.98px) {
+        .audit-panel-head { padding:.75rem; }
+        .audit-panel-top { gap:.55rem; }
+        .audit-progress-count { font-size:1.22rem; }
+        .audit-save-indicator { margin-left:0; }
+        .audit-unit-search { width:100%; }
+        .audit-status-filter, .audit-group-filter { flex:1 1 140px; width:auto; }
+        .audit-filter-count { margin-left:0; width:100%; }
+        .audit-wrap { max-height:65vh; }
+        .audit-table .sticky-col { width:63px; min-width:63px; }
+        .audit-table .audit-column-header, .audit-table td[data-field] { min-width:106px; }
+        .audit-toggle { min-height:35px; font-size:.7rem; }
     }
-
-    @media (min-width: 1600px) {
-        .audit-table {
-            font-size: 0.68rem;
-        }
-
-        .audit-table thead tr:nth-child(2) th {
-            height: 42px;
-        }
-
-        .audit-column-title {
-            font-size: 0.58rem;
-        }
-
-        .audit-column-actions .btn,
-        .audit-table td[data-field] .btn-group .btn {
-            font-size: 0.53rem;
-        }
-
-    }
-
-
-    /* ===== Striping baris agar pembacaan unit lebih mudah ===== */
-    .audit-table tbody tr:nth-child(even) td {
-        background-image: linear-gradient(
-            rgba(71, 85, 105, 0.055),
-            rgba(71, 85, 105, 0.055)
-        ) !important;
-    }
-
-    .audit-table tbody tr:hover td {
-        background-image: linear-gradient(
-            rgba(13, 110, 253, 0.075),
-            rgba(13, 110, 253, 0.075)
-        ) !important;
-    }
-
-
-    /* ===== Optimasi rendering saat scroll =====
-       Kurangi efek yang memaksa browser mengecat ulang ribuan cell.
-       Struktur tabel, ukuran kolom, sticky header, dan sticky Unit tetap. */
-    .audit-wrap {
-        overflow: auto;
-        overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .audit-table,
-    .audit-table th,
-    .audit-table td,
-    .audit-table tr {
-        transition: none !important;
-    }
-
-    .audit-table tbody tr:nth-child(even) td,
-    .audit-table tbody tr:hover td {
-        background-image: none !important;
-    }
-
-    .audit-table tbody tr:hover .sticky-col {
-        background-color: var(--bs-body-bg) !important;
-    }
-
-    .audit-table td[data-field] {
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        background-clip: border-box !important;
-    }
-
-    .audit-table td[data-field].cell-empty {
-        background-image: none !important;
-        background-color: var(--bs-tertiary-bg) !important;
-    }
-
-    .audit-table td[data-field].cell-ok {
-        background-image: none !important;
-        background-color: rgba(25, 135, 84, 0.10) !important;
-    }
-
-    .audit-table td[data-field].cell-bad {
-        background-image: none !important;
-        background-color: rgba(220, 53, 69, 0.11) !important;
-    }
-
-    .audit-table tr[data-state="ok"] .sticky-col {
-        box-shadow: none !important;
-        border-left: 4px solid var(--bs-success) !important;
-    }
-
-    .audit-table tr[data-state="bad"] .sticky-col {
-        box-shadow: none !important;
-        border-left: 4px solid var(--bs-danger) !important;
-    }
-
-    .audit-table tr[data-state="partial"] .sticky-col {
-        box-shadow: none !important;
-        border-left: 4px solid var(--bs-warning) !important;
-    }
-
-    .audit-table tr[data-state="empty"] .sticky-col {
-        box-shadow: none !important;
-        border-left: 4px solid var(--bs-secondary) !important;
-    }
-
-    .audit-table thead tr:nth-child(2) th {
-        box-shadow: none !important;
-        border-bottom: 2px solid var(--bs-border-color) !important;
-    }
-
-    .audit-table td[data-field] .btn-group,
-    .audit-table td[data-field] .btn-group .btn {
-        box-shadow: none !important;
-        transition: none !important;
-    }
-
-    /* Kontrol audit satu tombol per sel: lebih sedikit elemen untuk dirender. */
-    .audit-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        min-width: 46px;
-        min-height: 27px;
-        padding: 0.12rem 0.2rem;
-        border: 1px solid #d5dbe1;
-        border-radius: 4px;
-        background: #f1f3f5;
-        color: #667085;
-        font: inherit;
-        font-size: 0.62rem;
-        font-weight: 800;
-        line-height: 1.1;
-        white-space: nowrap;
-        cursor: pointer;
-        box-shadow: none;
-        transition: none;
-    }
-
-    .audit-toggle.audit-toggle-ok {
-        border-color: rgba(25, 135, 84, 0.35);
-        background: rgba(25, 135, 84, 0.12);
-        color: #146c43;
-    }
-
-    .audit-toggle.audit-toggle-bad {
-        border-color: rgba(220, 53, 69, 0.38);
-        background: rgba(220, 53, 69, 0.12);
-        color: #b02a37;
-    }
-
-    .audit-toggle:disabled {
-        cursor: default;
-        opacity: 0.8;
-    }
-
-    .audit-toggle:not(:disabled):active {
-        filter: brightness(0.96);
-    }
-
-    @media (min-width: 1200px) {
-        .audit-table {
-            table-layout: fixed;
-        }
-
-        .audit-table td[data-field] {
-            border-radius: 0 !important;
-            box-shadow: none !important;
-        }
-
-        .audit-toggle {
-            min-width: 0;
-            min-height: 21px;
-            padding: 0.06rem 0.02rem;
-            font-size: 0.48rem;
-            border-radius: 3px;
-        }
-    }
-
 </style>
 <?= $this->endSection() ?>
 
@@ -799,6 +138,29 @@ foreach ($groups as $gName => $fields) {
 $fieldCount = count($flat);
 $requiredFieldCount = $fieldCount - 2; // RUSAK dan GANTI BATERAI bukan kolom wajib.
 $lineTotal  = count($units);
+
+// Progres dan warna awal disiapkan di PHP supaya browser tidak
+// perlu menginisialisasi ribuan sel lewat JavaScript.
+$completedUnits = 0;
+foreach ($units as &$auditUnit) {
+    $filled = 0;
+    $bad = 0;
+    foreach ($flat as $fieldKey => $fieldDef) {
+        $value = (string) ($auditUnit[$fieldKey] ?? '');
+        if (in_array($fieldKey, ['perbaikan_rusak', 'ganti_baterai'], true)) {
+            if ($value === 'YES') $bad++;
+            continue;
+        }
+        if ($value === '') continue;
+        $filled++;
+        if ($value === (string) ($fieldDef['opts'][1][0] ?? '')) $bad++;
+    }
+    $auditUnit['_audit_filled'] = $filled;
+    $auditUnit['_audit_bad'] = $bad;
+    $auditUnit['_audit_complete'] = $filled === $requiredFieldCount;
+    if ($auditUnit['_audit_complete']) $completedUnits++;
+}
+unset($auditUnit);
 ?>
 
 <!--begin::App Content Header-->
@@ -857,8 +219,53 @@ $lineTotal  = count($units);
             </form>
         <?php endif; ?>
 
-        <!-- Tabel unit -->
+        <!-- Progres audit dan kontrol tampilan -->
         <div class="card audit-card">
+            <div class="audit-panel-head">
+                <div class="audit-panel-top">
+                    <div>
+                        <div class="audit-progress-label">Progres audit</div>
+                        <div class="audit-progress-count">
+                            <span id="audit-completed-count"><?= (int) $completedUnits ?></span>
+                            <span class="text-secondary fw-normal">/ <?= (int) $lineTotal ?></span>
+                            <span class="text-secondary fw-normal fs-6">(<span id="audit-progress-percent"><?= $lineTotal > 0 ? (int) round($completedUnits / $lineTotal * 100) : 0 ?></span>%)</span>
+                        </div>
+                    </div>
+                    <div class="audit-progress-meter flex-grow-1" role="progressbar" aria-label="Progres audit"
+                         aria-valuemin="0" aria-valuemax="<?= (int) $lineTotal ?>" aria-valuenow="<?= (int) $completedUnits ?>">
+                        <div id="audit-progress-bar" class="progress-bar"
+                             style="width: <?= $lineTotal > 0 ? (int) round($completedUnits / $lineTotal * 100) : 0 ?>%"></div>
+                    </div>
+                    <div id="save-status" class="audit-save-indicator is-idle" role="status" aria-live="polite">
+                        <i class="fa-solid <?= $editable ? 'fa-cloud-arrow-up' : 'fa-lock' ?> me-1" aria-hidden="true"></i>
+                        <span><?= $editable ? 'Autosave aktif' : 'Mode lihat' ?></span>
+                    </div>
+                    <?php if ($editable): ?>
+                        <button type="button" id="audit-retry-save" class="btn btn-outline-danger btn-sm audit-retry" hidden>Coba simpan lagi</button>
+                    <?php endif; ?>
+                </div>
+                <div class="audit-panel-filters">
+                    <div class="input-group input-group-sm audit-unit-search">
+                        <span class="input-group-text bg-body"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input id="audit-unit-search" type="search" class="form-control"
+                               placeholder="Cari nomor unit" autocomplete="off" aria-label="Cari nomor unit">
+                    </div>
+                    <select id="audit-progress-filter" class="form-select form-select-sm audit-status-filter"
+                            aria-label="Filter progres unit">
+                        <option value="all">Semua unit</option>
+                        <option value="todo">Belum selesai</option>
+                        <option value="done">Sudah diaudit</option>
+                    </select>
+                    <select id="audit-group-filter" class="form-select form-select-sm audit-group-filter"
+                            aria-label="Kelompok pemeriksaan">
+                        <option value="">Semua kolom</option>
+                        <?php foreach (array_keys($groups) as $groupName): ?>
+                            <option value="<?= esc($groupName) ?>"><?= esc($groupName) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span id="audit-filter-count" class="audit-filter-count"><?= (int) $lineTotal ?> unit ditampilkan</span>
+                </div>
+            </div>
             <div class="card-body p-0">
                 <div class="table-responsive audit-wrap">
                     <table class="table table-sm align-middle mb-0 audit-table">
@@ -867,7 +274,7 @@ $lineTotal  = count($units);
                                 <th rowspan="2" class="sticky-col col-label text-start">Unit</th>
                                 <?php $gIdx = 0; foreach ($groups as $gName => $fields): ?>
                                     <th colspan="<?= count($fields) ?>"
-                                        class="text-center grp-head<?= $gIdx % 2 ? ' grp-alt' : '' ?><?= $gIdx > 0 ? ' grp-start' : '' ?> <?= esc($groupHeaderClasses[$gName] ?? '') ?>">
+                                        class="text-center grp-head<?= $gIdx % 2 ? ' grp-alt' : '' ?><?= $gIdx > 0 ? ' grp-start' : '' ?> <?= esc($groupHeaderClasses[$gName] ?? '') ?>" data-audit-group="<?= esc($gName) ?>">
                                         <i class="fa-solid <?= $groupIcons[$gName] ?? 'fa-circle' ?>"></i><?= esc($gName) ?>
                                     </th>
                                     <?php $gIdx++; ?>
@@ -875,7 +282,7 @@ $lineTotal  = count($units);
                             </tr>
                             <tr>
                                 <?php foreach ($flat as $key => $def): ?>
-                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>">
+                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>" data-audit-group="<?= esc($def['group']) ?>">
                                         <div class="audit-column-title"><?= esc($def['label']) ?></div>
                                         <?php if ($editable && !in_array($key, ['perbaikan_rusak', 'ganti_baterai'], true)): ?>
                                             <div class="audit-column-actions">
@@ -897,7 +304,13 @@ $lineTotal  = count($units);
                         </thead>
                         <tbody>
                             <?php foreach ($units as $u): ?>
-                                <tr id="unit-<?= (int) $u['id'] ?>" data-unit="<?= (int) $u['id'] ?>" data-state="empty">
+                                <tr id="unit-<?= (int) $u['id'] ?>"
+                                    data-unit="<?= (int) $u['id'] ?>"
+                                    data-unit-number="<?= (int) $u['line_no'] ?>"
+                                    data-audit-filled="<?= (int) $u['_audit_filled'] ?>"
+                                    data-audit-bad="<?= (int) $u['_audit_bad'] ?>"
+                                    data-audit-complete="<?= $u['_audit_complete'] ? '1' : '0' ?>"
+                                    data-state="<?= $u['_audit_complete'] ? 'complete' : ($u['_audit_filled'] > 0 ? 'partial' : 'empty') ?>">
                                     <td class="sticky-col bg-body text-center">
                                         <span class="unit-no fw-bold"><?= (int) $u['line_no'] ?></span>
                                     </td>
@@ -919,8 +332,11 @@ $lineTotal  = count($units);
                                                 : ($badValue !== '' && $currentValue === $badValue);
                                             $toggleState = $currentValue === '' ? 'empty' : ($isBadValue ? 'bad' : 'ok');
                                         ?>
-                                        <td class="text-center<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>"
-                                            data-field="<?= esc($key) ?>">
+                                        <td class="text-center cell-<?= $toggleState ?><?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>"
+                                            data-field="<?= esc($key) ?>"
+                                            data-audit-group="<?= esc($def['group']) ?>"
+                                            data-audit-filled="<?= $currentValue !== '' ? '1' : '0' ?>"
+                                            data-audit-bad="<?= $currentValue !== '' && $isBadValue ? '1' : '0' ?>">
                                             <button type="button"
                                                     class="audit-toggle audit-toggle-<?= $toggleState ?>"
                                                     data-unit="<?= (int) $u['id'] ?>"
@@ -941,12 +357,13 @@ $lineTotal  = count($units);
                         </tbody>
                     </table>
                 </div>
+                <div id="audit-filter-empty" class="audit-filter-empty d-none">Tidak ada unit yang cocok dengan pencarian atau filter.</div>
             </div>
             <?php if ($editable): ?>
                 <div class="card-footer small text-secondary d-flex justify-content-between flex-wrap gap-2">
                     <span><i class="fa-solid fa-cloud-arrow-up me-1"></i> Perubahan tersimpan otomatis.</span>
-                    <span>Tiap garis kecil mewakili kolom pemeriksaan: hijau normal, merah perlu perhatian, abu-abu belum diisi.</span>
-                    <span>RUSAK / GANTI BATERAI: kondisi awal = -; pilih YES bila ada kondisi yang perlu dicatat.</span>
+                    <span>Pilih kelompok kolom untuk memudahkan pengisian.</span>
+                    <span>Rusak dan Ganti Baterai bersifat opsional.</span>
                 </div>
             <?php endif; ?>
         </div>
@@ -973,6 +390,18 @@ $lineTotal  = count($units);
     const tableBody = document.querySelector('.audit-table tbody');
     const rows = tableBody ? Array.from(tableBody.querySelectorAll('tr[data-unit]')) : [];
     const statusEl = document.getElementById('save-status');
+    const retryBtn = document.getElementById('audit-retry-save');
+    const progressBar = document.getElementById('audit-progress-bar');
+    const progressMeter = document.querySelector('.audit-progress-meter');
+    const completedEl = document.getElementById('audit-completed-count');
+    const percentEl = document.getElementById('audit-progress-percent');
+    const unitSearch = document.getElementById('audit-unit-search');
+    const progressFilter = document.getElementById('audit-progress-filter');
+    const groupFilter = document.getElementById('audit-group-filter');
+    const visibleCountEl = document.getElementById('audit-filter-count');
+    const emptyFilterEl = document.getElementById('audit-filter-empty');
+    const auditTable = document.querySelector('.audit-table');
+    let completedCount = <?= (int) $completedUnits ?>;
     const PILL = { idle: 'is-idle', saving: 'is-saving', saved: 'is-saved', error: 'is-error' };
     const ICON = {
         idle:   'fa-solid fa-circle-check',
@@ -989,11 +418,12 @@ $lineTotal  = count($units);
 
     function setStatus(kind, text) {
         if (!statusEl) return;
-        statusEl.className = 'status-pill ' + PILL[kind];
+        statusEl.className = 'audit-save-indicator ' + PILL[kind];
         const icon = statusEl.querySelector('i');
         const label = statusEl.querySelector('span');
-        if (icon) icon.className = ICON[kind];
+        if (icon) icon.className = ICON[kind] + ' me-1';
         if (label) label.textContent = text;
+        if (retryBtn) retryBtn.hidden = kind !== 'error';
     }
 
     function hasPendingSave() {
@@ -1021,44 +451,57 @@ $lineTotal  = count($units);
         return setCellState(td, value, bad);
     }
 
-    function setRowState(tr, filled, badCount) {
-        let state = 'empty';
-        if (badCount > 0) {
-            state = 'bad';
-        } else if (filled === CFG.fieldCount) {
-            state = 'ok';
-        } else if (filled > 0) {
-            state = 'partial';
-        }
-
-        tr.dataset.auditFilled = String(filled);
-        tr.dataset.auditBad = String(badCount);
-        tr.dataset.state = state;
+    function updateProgress() {
+        const pct = rows.length > 0 ? Math.round(completedCount / rows.length * 100) : 0;
+        if (completedEl) completedEl.textContent = completedCount;
+        if (percentEl) percentEl.textContent = pct;
+        if (progressBar) progressBar.style.width = pct + '%';
+        if (progressMeter) progressMeter.setAttribute('aria-valuenow', String(completedCount));
     }
 
-    // Hitung hanya kolom pemeriksaan wajib. Kolom tindakan bersifat opsional.
-    rows.forEach(function (tr) {
-        let filled = 0;
-        let badCount = 0;
-
-        tr.querySelectorAll('td[data-field]').forEach(function (td) {
-            const button = td.querySelector('button.audit-toggle');
-            const value = button ? button.dataset.value : '';
-            const bad = button && value !== '' && (
-                button.dataset.optional === '1'
-                    ? value === 'YES'
-                    : value === button.dataset.badValue
-            );
-            const state = setCellState(td, value, bad);
-
-            if (!CFG.optionalFields.includes(td.dataset.field) && state.filled) {
-                filled++;
-            }
-            if (state.bad) badCount++;
+    function applyRowFilter() {
+        const needle = unitSearch ? unitSearch.value.trim().toLowerCase() : '';
+        const mode = progressFilter ? progressFilter.value : 'all';
+        let visible = 0;
+        rows.forEach(function (tr) {
+            const matchesNumber = !needle || (tr.dataset.unitNumber || '').toLowerCase().includes(needle);
+            const done = tr.dataset.auditComplete === '1';
+            const matchesProgress = mode === 'all' || (mode === 'done' && done) || (mode === 'todo' && !done);
+            tr.hidden = !(matchesNumber && matchesProgress);
+            if (!tr.hidden) visible++;
         });
+        if (visibleCountEl) visibleCountEl.textContent = visible + ' dari ' + rows.length + ' unit ditampilkan';
+        if (emptyFilterEl) emptyFilterEl.classList.toggle('d-none', visible !== 0);
+    }
 
-        setRowState(tr, filled, badCount);
-    });
+    function applyGroupFilter() {
+        if (!auditTable) return;
+        const group = groupFilter ? groupFilter.value : '';
+        auditTable.classList.toggle('audit-group-focus', group !== '');
+        auditTable.querySelectorAll('[data-audit-group]').forEach(function (cell) {
+            cell.hidden = group !== '' && cell.dataset.auditGroup !== group;
+        });
+    }
+
+    function setRowState(tr, filled, badCount) {
+        const wasComplete = tr.dataset.auditComplete === '1';
+        const isComplete = filled === CFG.fieldCount;
+        tr.dataset.auditFilled = String(filled);
+        tr.dataset.auditBad = String(badCount);
+        tr.dataset.auditComplete = isComplete ? '1' : '0';
+        tr.dataset.state = isComplete ? 'complete' : (filled > 0 ? 'partial' : 'empty');
+        if (wasComplete !== isComplete) {
+            completedCount += isComplete ? 1 : -1;
+            updateProgress();
+            if (progressFilter && progressFilter.value !== 'all') applyRowFilter();
+        }
+    }
+
+    // Progres awal dan kelas sel sudah dihitung server; tak perlu
+    // memindai seluruh tombol dan mewarnai ulang saat halaman dimuat.
+    if (unitSearch) unitSearch.addEventListener('input', applyRowFilter);
+    if (progressFilter) progressFilter.addEventListener('change', applyRowFilter);
+    if (groupFilter) groupFilter.addEventListener('change', applyGroupFilter);
 
     function scheduleFlush(delay) {
         if (saving || pendingChanges.size === 0 || retryBlocked) return;
@@ -1087,8 +530,11 @@ $lineTotal  = count($units);
             saveTimer = null;
         }
 
-        const batch = Array.from(pendingChanges.values());
-        pendingChanges.clear();
+        // Server membatasi 500 perubahan per request.
+        const batch = Array.from(pendingChanges.values()).slice(0, 400);
+        batch.forEach(function (item) {
+            pendingChanges.delete(item.unit_id + ':' + item.field);
+        });
         saving = true;
         setStatus('saving', 'Menyimpan…');
 
@@ -1118,17 +564,7 @@ $lineTotal  = count($units);
                 setStatus('saving', 'Menunggu simpan…');
             }
 
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Berhasil disimpan',
-                    showConfirmButton: false,
-                    timer: 1300,
-                    timerProgressBar: true
-                });
-            }
+            // Status permanen di toolbar menggantikan toast autosave berulang.
         } catch (e) {
             // Jangan hilangkan isian yang gagal dikirim. Perubahan berikutnya
             // akan mencoba mengirim ulang bersama perubahan terbaru.
@@ -1204,8 +640,14 @@ $lineTotal  = count($units);
         });
     }
 
+    if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+            retryBlocked = false;
+            scheduleFlush(0);
+        });
+    }
+
     const columnFillForm = document.getElementById('column-fill-form');
-    const auditTable = document.querySelector('.audit-table');
 
     if (auditTable && columnFillForm) {
         auditTable.addEventListener('click', function (event) {
