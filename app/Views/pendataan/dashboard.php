@@ -25,6 +25,9 @@
     .pd-stat-icon.pd-icon-warning {
         background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis);
     }
+    .pd-stat-icon.pd-icon-danger {
+        background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis);
+    }
     .pd-stat-value { margin-top: .15rem; color: var(--bs-body-color); font-size: 1.9rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
     .pd-stat-note { margin-top: .45rem; color: var(--bs-secondary-color); font-size: .77rem; }
     .pd-data-card {
@@ -61,7 +64,16 @@
         background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color);
         padding: .65rem 1rem; font-size: .72rem; color: var(--bs-secondary-color);
     }
-    .pd-type-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .32rem; background: var(--bs-success); vertical-align: middle; }
+    .pd-data-card.pd-danger-card { border-top-color: var(--bs-danger); }
+    .pd-table .pd-area-link { color: var(--bs-body-color); font-weight: 700; text-decoration: none; }
+    .pd-table .pd-area-link:hover { color: var(--bs-success-text-emphasis); text-decoration: underline; }
+    .pd-table .pd-damaged-count { font-weight: 750; color: var(--bs-danger-text-emphasis); }
+    .pd-table .pd-count-chip {
+        display: inline-block; padding: .25rem .5rem; border-radius: 6px;
+        background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis);
+        font-weight: 750; font-size: .77rem; font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
     @media (max-width: 575.98px) {
         .pd-stat { padding: .85rem; }
         .pd-stat-value { font-size: 1.55rem; }
@@ -78,17 +90,6 @@ $formatQty = static function ($value): string {
     $qty = (float) $value;
     return number_format($qty, abs($qty - round($qty)) < 0.001 ? 0 : 2, ',', '.');
 };
-$typeLabels = [
-    'SALDO_AWAL' => 'Saldo Awal',
-    'PENERIMAAN' => 'Barang Masuk',
-    'PENGELUARAN' => 'Barang Keluar',
-    'TRANSFER' => 'Pindah Area',
-    'PENEMPATAN' => 'Penempatan',
-    'PENGEMBALIAN' => 'Pengembalian',
-    'PERUBAHAN_KONDISI' => 'Perubahan Kondisi',
-    'PENYESUAIAN' => 'Penyesuaian',
-    'PENGHAPUSAN' => 'Penghapusan',
-];
 ?>
 <div class="app-content-header">
     <div class="container-fluid">
@@ -96,7 +97,7 @@ $typeLabels = [
             <div class="col-sm-8">
                 <div class="text-secondary small text-uppercase fw-semibold">Pendataan Barang / Ringkasan</div>
                 <h1 class="mb-1 fs-3">DASHBOARD PENDATAAN BARANG</h1>
-                <p class="pd-dashboard-intro mb-0">Monitoring persediaan, kebutuhan area, dan aktivitas transaksi.</p>
+                <p class="pd-dashboard-intro mb-0">Pantau area dengan kebutuhan belum lengkap dan lokasi barang berkondisi rusak.</p>
             </div>
             <div class="col-sm-4 text-sm-end">
                 <span class="pd-dashboard-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i>
@@ -123,47 +124,50 @@ $typeLabels = [
             <div class="col-6 col-xl-3">
                 <div class="pd-stat">
                     <div class="pd-stat-head">
-                        <span class="pd-stat-label">Jenis Barang</span>
-                        <span class="pd-stat-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+                        <span class="pd-stat-label">Area Tidak Lengkap</span>
+                        <span class="pd-stat-icon pd-icon-warning"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
                     </div>
-                    <div class="pd-stat-value"><?= number_format((int) $summary['barang'], 0, ',', '.') ?></div>
-                    <div class="pd-stat-note">Jenis pada master aktif</div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['area_kurang'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Area dengan stok di bawah standar</div>
                 </div>
             </div>
             <div class="col-6 col-xl-3">
                 <div class="pd-stat">
                     <div class="pd-stat-head">
-                        <span class="pd-stat-label">Kebutuhan Kurang</span>
-                        <span class="pd-stat-icon pd-icon-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+                        <span class="pd-stat-label">Barang Belum Lengkap</span>
+                        <span class="pd-stat-icon pd-icon-warning"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span>
                     </div>
-                    <div class="pd-stat-value"><?= number_format((int) $summary['kurang'], 0, ',', '.') ?></div>
-                    <div class="pd-stat-note">Kombinasi area dan barang</div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['barang_kurang'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Pasangan area dan jenis barang kurang</div>
                 </div>
             </div>
             <div class="col-6 col-xl-3">
                 <div class="pd-stat">
                     <div class="pd-stat-head">
-                        <span class="pd-stat-label">Transaksi Hari Ini</span>
-                        <span class="pd-stat-icon"><i class="fa-solid fa-right-left" aria-hidden="true"></i></span>
+                        <span class="pd-stat-label">Area Ada Barang Rusak</span>
+                        <span class="pd-stat-icon pd-icon-danger"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
                     </div>
-                    <div class="pd-stat-value"><?= number_format((int) $summary['transaksi_hari_ini'], 0, ',', '.') ?></div>
-                    <div class="pd-stat-note">Transaksi yang sudah diposting</div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['area_rusak'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note"><?= number_format((int) $summary['barang_rusak'], 0, ',', '.') ?> jenis barang-area berkondisi rusak</div>
                 </div>
             </div>
         </div>
 
         <div class="row g-3">
-            <div class="col-12 col-xl-7">
+            <div class="col-12 col-xl-6">
                 <section class="card pd-data-card mb-0" aria-labelledby="pd-shortage-title">
                     <div class="card-header">
-                        <h2 id="pd-shortage-title" class="card-title mb-0">Barang di Bawah Standar</h2>
-                        <span class="pd-count-note"><?= number_format((int) $summary['kurang'], 0, ',', '.') ?> kekurangan</span>
+                        <h2 id="pd-shortage-title" class="card-title mb-0">
+                            <i class="fa-solid fa-triangle-exclamation text-warning me-1" aria-hidden="true"></i>
+                            Area dengan Barang Belum Lengkap
+                        </h2>
+                        <span class="pd-count-note"><?= number_format((int) $summary['area_kurang'], 0, ',', '.') ?> area</span>
                     </div>
                     <div class="card-body p-0">
-                        <?php if (empty($shortages)): ?>
+                        <?php if (empty($shortageAreas)): ?>
                             <div class="pd-empty">
                                 <div class="pd-empty-icon"><i class="fa-regular fa-circle-check" aria-hidden="true"></i></div>
-                                Tidak ada kebutuhan yang kurang berdasarkan standar aktif.
+                                Tidak ada kekurangan berdasarkan standar kebutuhan aktif.
                             </div>
                         <?php else: ?>
                             <div class="table-responsive">
@@ -171,26 +175,27 @@ $typeLabels = [
                                     <thead>
                                         <tr>
                                             <th>Area</th>
-                                            <th>Barang</th>
-                                            <th class="text-end">Stok Baik</th>
-                                            <th class="text-end">Standar</th>
-                                            <th class="text-end">Kurang</th>
+                                            <th>Contoh Barang Kurang</th>
+                                            <th class="text-end">Jenis Kurang</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($shortages as $item): ?>
+                                        <?php foreach ($shortageAreas as $area): ?>
                                             <tr>
                                                 <td>
-                                                    <div class="pd-primary"><?= esc($item['nama_area']) ?></div>
-                                                    <div class="pd-secondary"><?= esc($item['kode_area']) ?></div>
+                                                    <a class="pd-area-link"
+                                                       href="<?= esc(base_url('pendataan/saldo') . '?area=' . (int) $area['id_area'] . '&status=KURANG', 'attr') ?>">
+                                                        <?= esc($area['nama_area']) ?>
+                                                    </a>
+                                                    <div class="pd-secondary"><?= esc($area['kode_area']) ?></div>
                                                 </td>
                                                 <td>
-                                                    <div class="pd-primary"><?= esc($item['nama_barang']) ?></div>
-                                                    <div class="pd-secondary"><?= esc($item['kode_barang']) ?> · <?= esc($item['kode_satuan'] ?? '-') ?></div>
+                                                    <div class="pd-primary"><?= esc($area['contoh_barang'] ?: '-') ?></div>
+                                                    <div class="pd-secondary">Buka area untuk semua kebutuhan kurang</div>
                                                 </td>
-                                                <td class="pd-numeric"><?= $formatQty($item['stok_baik']) ?></td>
-                                                <td class="pd-numeric"><?= $formatQty($item['jumlah_standar']) ?></td>
-                                                <td class="pd-numeric pd-shortage">−<?= $formatQty($item['kekurangan']) ?></td>
+                                                <td class="pd-numeric">
+                                                    <span class="pd-count-chip"><?= number_format((int) $area['jenis_kurang'], 0, ',', '.') ?> jenis</span>
+                                                </td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
@@ -198,48 +203,51 @@ $typeLabels = [
                             </div>
                         <?php endif; ?>
                     </div>
-                    <div class="pd-card-footer">Menampilkan maksimal 8 kebutuhan dengan tingkat pemenuhan terendah. Stok hanya menghitung kondisi BAIK.</div>
+                    <div class="pd-card-footer">Maksimal 10 area, diurutkan berdasarkan jenis barang yang kurang. Klik nama area untuk melihat seluruh kekurangannya. Standar hanya dibandingkan dengan stok BAIK.</div>
                 </section>
             </div>
 
-            <div class="col-12 col-xl-5">
-                <section class="card pd-data-card mb-0" aria-labelledby="pd-recent-title">
+            <div class="col-12 col-xl-6">
+                <section class="card pd-data-card pd-danger-card mb-0" aria-labelledby="pd-damaged-title">
                     <div class="card-header">
-                        <h2 id="pd-recent-title" class="card-title mb-0">Aktivitas Transaksi Terbaru</h2>
-                        <span class="pd-count-note">8 terakhir</span>
+                        <h2 id="pd-damaged-title" class="card-title mb-0">
+                            <i class="fa-solid fa-circle-exclamation text-danger me-1" aria-hidden="true"></i>
+                            Barang Rusak berdasarkan Area
+                        </h2>
+                        <span class="pd-count-note"><?= number_format((int) $summary['area_rusak'], 0, ',', '.') ?> area</span>
                     </div>
                     <div class="card-body p-0">
-                        <?php if (empty($recentTransactions)): ?>
+                        <?php if (empty($damagedItems)): ?>
                             <div class="pd-empty">
-                                <div class="pd-empty-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
-                                Belum ada transaksi yang sudah diposting.
+                                <div class="pd-empty-icon"><i class="fa-regular fa-circle-check" aria-hidden="true"></i></div>
+                                Tidak ada stok berkondisi RUSAK pada area aktif.
                             </div>
                         <?php else: ?>
                             <div class="table-responsive">
                                 <table class="table table-hover pd-table">
                                     <thead>
                                         <tr>
-                                            <th>Waktu</th>
-                                            <th>Transaksi</th>
-                                            <th>Area Terkait</th>
+                                            <th>Area</th>
+                                            <th>Barang Rusak</th>
+                                            <th class="text-end">Jumlah Rusak</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($recentTransactions as $transaction): ?>
+                                        <?php foreach ($damagedItems as $item): ?>
                                             <tr>
-                                                <td class="text-nowrap">
-                                                    <div class="pd-primary"><?= esc(date('d/m/Y', strtotime($transaction['tanggal_transaksi']))) ?></div>
-                                                    <div class="pd-secondary"><?= esc(date('H:i', strtotime($transaction['tanggal_transaksi']))) ?></div>
+                                                <td>
+                                                    <a class="pd-area-link"
+                                                       href="<?= esc(base_url('pendataan/saldo') . '?area=' . (int) $item['id_area'] . '&q=' . rawurlencode((string) $item['nama_barang']), 'attr') ?>">
+                                                        <?= esc($item['nama_area']) ?>
+                                                    </a>
+                                                    <div class="pd-secondary"><?= esc($item['kode_area']) ?></div>
                                                 </td>
                                                 <td>
-                                                    <div class="pd-primary"><?= esc($transaction['nomor_transaksi']) ?></div>
-                                                    <div class="pd-secondary">
-                                                        <span class="pd-type-dot" aria-hidden="true"></span><?= esc($typeLabels[$transaction['jenis_transaksi']] ?? $transaction['jenis_transaksi']) ?>
-                                                    </div>
+                                                    <div class="pd-primary"><?= esc($item['nama_barang']) ?></div>
+                                                    <div class="pd-secondary"><?= esc($item['kode_barang']) ?></div>
                                                 </td>
-                                                <td>
-                                                    <div class="pd-primary"><?= esc($transaction['area_ringkas']) ?></div>
-                                                    <div class="pd-secondary"><?= esc($transaction['nama_pencatat'] ?: $transaction['username'] ?: '-') ?></div>
+                                                <td class="pd-numeric pd-damaged-count">
+                                                    <?= $formatQty($item['jumlah']) ?> <?= esc($item['kode_satuan'] ?? '') ?>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -248,7 +256,7 @@ $typeLabels = [
                             </div>
                         <?php endif; ?>
                     </div>
-                    <div class="pd-card-footer">Hanya transaksi berstatus DIPOSTING yang ditampilkan.</div>
+                    <div class="pd-card-footer">Maksimal 10 data stok RUSAK yang paling baru diperbarui. Tidak termasuk kondisi DALAM PERBAIKAN atau TIDAK LAYAK. Klik area untuk melihat saldo barangnya.</div>
                 </section>
             </div>
         </div>
