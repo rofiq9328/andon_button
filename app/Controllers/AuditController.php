@@ -205,7 +205,8 @@ class AuditController extends BaseController
         $detailModel = new AuditAndonDetailModel();
         $periode     = $this->request->getGet('periode') ?: AuditAndonModel::currentPeriode();
 
-        $sessions = db_connect()->table('audit_andon a')
+        $db = db_connect();
+        $sessions = $db->table('audit_andon a')
             ->select('a.*, u.full_name, u.username')
             ->join('users u', 'u.id = a.user_id', 'left')
             ->where('a.periode', $periode)
@@ -213,7 +214,9 @@ class AuditController extends BaseController
             ->get()
             ->getResultArray();
 
+        $usersWithSession = [];
         foreach ($sessions as &$s) {
+            $usersWithSession[(int) ($s['user_id'] ?? 0)] = true;
             $units = $detailModel->where('audit_id', $s['id'])->findAll();
             $ok = 0;
             foreach ($units as $u) {
@@ -226,6 +229,50 @@ class AuditController extends BaseController
             $s['editable'] = $auditModel->isEditable($s);
         }
         unset($s);
+
+        // Sesi audit dibuat ketika IE Line pertama kali membuka form, atau
+        // saat admin menambahkan penugasan. Karena itu, bulan baru mungkin
+        // baru memiliki satu sesi walaupun jumlah IE Line lebih banyak.
+        // Tampilkan IE Line yang belum punya sesi sebagai baris informatif.
+        // Jangan membuat sesi kosong untuk periode lama ketika admin
+        // sekadar memilih bulan: data historis harus tetap apa adanya.
+        // Periksa role utama DAN user_roles supaya akun multi-role tidak hilang.
+        $ieLineUsers = $db->table('users u')
+            ->distinct()
+            ->select('u.id, u.full_name, u.username')
+            ->join('user_roles ur', "ur.user_id = u.id AND ur.role = 'pic_audit'", 'left')
+            ->groupStart()
+                ->where('u.role', 'pic_audit')
+                ->orWhere('ur.role', 'pic_audit')
+            ->groupEnd()
+            ->orderBy('u.full_name', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        foreach ($ieLineUsers as $ieLineUser) {
+            if (isset($usersWithSession[(int) $ieLineUser['id']])) {
+                continue;
+            }
+
+            $sessions[] = [
+                'id'           => null,
+                'user_id'      => $ieLineUser['id'],
+                'full_name'    => $ieLineUser['full_name'],
+                'username'     => $ieLineUser['username'],
+                'total'        => 0,
+                'terisi'       => 0,
+                'editable'     => false,
+                'submitted_at' => null,
+                'updated_at'   => null,
+            ];
+        }
+
+        usort($sessions, static function (array $a, array $b): int {
+            $nameA = trim((string) ($a['full_name'] ?: $a['username'] ?: ''));
+            $nameB = trim((string) ($b['full_name'] ?: $b['username'] ?: ''));
+
+            return strcasecmp($nameA, $nameB);
+        });
 
         return view('audit/index', [
             'sessions' => $sessions,
