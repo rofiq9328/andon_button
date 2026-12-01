@@ -51,18 +51,24 @@ class HomeController extends BaseController
             ->getRowArray();
         $summary['area_kurang'] = (int) ($shortageAreaCount['total'] ?? 0);
 
-        // Utamakan daftar AREA. Admin dapat membuka Saldo Barang untuk
-        // melihat seluruh jenis barang yang kurang pada area tersebut.
-        $shortageAreas = $shortageQuery
-            ->select('a.id_area, a.kode_area, a.nama_area')
+        // Daftar tindak lanjut: tampilkan barang dan kekurangannya langsung,
+        // bukan hanya satu contoh barang per area. Jumlah tetap dihitung
+        // dari seluruh standar aktif; hanya 10 baris yang dirender.
+        $shortageItems = $shortageQuery
+            ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
+            ->select([
+                'a.id_area', 'a.kode_area', 'a.nama_area',
+                'b.kode_barang', 'b.nama_barang', 'u.kode_satuan',
+                's.jumlah_standar',
+            ])
             ->select(
-                'COUNT(DISTINCT s.id_barang) AS jenis_kurang, ' .
-                'MIN(b.nama_barang) AS contoh_barang',
+                'COALESCE(sb.jumlah, 0) AS stok_baik, ' .
+                '(s.jumlah_standar - COALESCE(sb.jumlah, 0)) AS kekurangan',
                 false
             )
-            ->groupBy(['a.id_area', 'a.kode_area', 'a.nama_area'])
-            ->orderBy('jenis_kurang', 'DESC')
+            ->orderBy('COALESCE(sb.jumlah, 0) / NULLIF(s.jumlah_standar, 0)', 'ASC', false)
             ->orderBy('a.nama_area', 'ASC')
+            ->orderBy('b.nama_barang', 'ASC')
             ->limit(10)
             ->get()
             ->getResultArray();
@@ -177,7 +183,7 @@ class HomeController extends BaseController
         return view('pendataan/dashboard', [
             'title' => 'Dashboard Pendataan Barang',
             'summary' => $summary,
-            'shortageAreas' => $shortageAreas,
+            'shortageItems' => $shortageItems,
             'damagedItems' => $damagedItems,
             'recentTransactions' => $recentTransactions,
             'asOf' => $today,
