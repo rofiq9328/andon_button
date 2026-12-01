@@ -218,14 +218,16 @@ class AuditController extends BaseController
         foreach ($sessions as &$s) {
             $usersWithSession[(int) ($s['user_id'] ?? 0)] = true;
             $units = $detailModel->where('audit_id', $s['id'])->findAll();
-            $ok = 0;
+            // Progres berarti seluruh kolom wajib sudah diperiksa.
+            // Hasil pemeriksaan yang tidak normal tetap dihitung sudah diaudit.
+            $completed = 0;
             foreach ($units as $u) {
-                if ($this->unitState($u) === 'ok') {
-                    $ok++;
+                if ($this->isUnitAudited($u)) {
+                    $completed++;
                 }
             }
             $s['total']    = count($units);
-            $s['terisi']   = $ok;
+            $s['terisi']   = $completed;
             $s['editable'] = $auditModel->isEditable($s);
         }
         unset($s);
