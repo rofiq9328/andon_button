@@ -2,138 +2,257 @@
 
 <?= $this->section('styles') ?>
 <style>
-    .pendataan-intro {
-        color: var(--bs-secondary-color);
-        font-size: 0.92rem;
+    .pd-dashboard-intro { color: var(--bs-secondary-color); font-size: .88rem; }
+    .pd-dashboard-date {
+        display: inline-flex; align-items: center; gap: .5rem;
+        padding: .48rem .75rem; border: 1px solid var(--bs-border-color);
+        background: var(--bs-body-bg); border-radius: 9px;
+        font-size: .78rem; color: var(--bs-secondary-color); font-weight: 600;
     }
-
-    .pendataan-menu-card {
-        height: 100%;
-        border: 1px solid var(--bs-border-color);
-        border-top: 3px solid var(--bs-success);
-        border-radius: 10px;
-        transition: transform .18s ease, box-shadow .18s ease;
+    .pd-stat {
+        height: 100%; border: 1px solid var(--bs-border-color);
+        border-radius: 10px; padding: 1rem 1.1rem;
+        background: var(--bs-body-bg); box-shadow: 0 1px 3px rgba(0,0,0,.035);
     }
-
-    .pendataan-menu-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .08) !important;
+    .pd-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .pd-stat-label { color: var(--bs-secondary-color); font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .035em; }
+    .pd-stat-icon {
+        flex: 0 0 38px; display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 9px;
+        background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis);
+        font-size: .95rem;
     }
-
-    .pendataan-menu-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        margin-bottom: .9rem;
-        border-radius: 11px;
-        background: var(--bs-success-bg-subtle);
-        color: var(--bs-success-text-emphasis);
-        font-size: 1.15rem;
+    .pd-stat-icon.pd-icon-warning {
+        background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis);
     }
-
-    .pendataan-menu-title {
-        font-size: 1rem;
-        font-weight: 700;
-        margin-bottom: .4rem;
-        color: var(--bs-body-color);
+    .pd-stat-value { margin-top: .15rem; color: var(--bs-body-color); font-size: 1.9rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pd-stat-note { margin-top: .45rem; color: var(--bs-secondary-color); font-size: .77rem; }
+    .pd-data-card {
+        border: 1px solid var(--bs-border-color); border-top: 3px solid var(--bs-success);
+        border-radius: 10px; overflow: hidden; background: var(--bs-body-bg);
+        box-shadow: 0 1px 3px rgba(0,0,0,.04); height: 100%;
     }
-
-    .pendataan-menu-description {
-        min-height: 44px;
-        color: var(--bs-secondary-color);
-        font-size: .84rem;
-        line-height: 1.5;
+    .pd-data-card .card-header {
+        display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+        background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color);
+        padding: .85rem 1rem;
     }
-
-    .pendataan-status {
-        font-size: .7rem;
-        font-weight: 700;
-        letter-spacing: .02em;
+    .pd-data-card .card-title { font-size: .94rem; font-weight: 750; color: var(--bs-body-color); }
+    .pd-count-note { color: var(--bs-secondary-color); font-size: .73rem; font-weight: 650; white-space: nowrap; }
+    .pd-table { margin: 0; }
+    .pd-table thead th {
+        padding: .7rem .8rem; background: var(--bs-tertiary-bg);
+        color: var(--bs-secondary-color); font-size: .68rem; font-weight: 700;
+        letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+    .pd-table tbody td {
+        padding: .7rem .8rem; color: var(--bs-body-color);
+        vertical-align: middle; font-size: .82rem;
+        border-color: var(--bs-border-color-translucent);
+    }
+    .pd-table .pd-primary { font-weight: 700; font-size: .83rem; line-height: 1.25; }
+    .pd-table .pd-secondary { color: var(--bs-secondary-color); font-size: .72rem; line-height: 1.35; margin-top: .15rem; }
+    .pd-table .pd-numeric { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pd-table .pd-shortage { font-weight: 750; color: var(--bs-danger-text-emphasis); }
+    .pd-empty { padding: 2.2rem 1rem; text-align: center; color: var(--bs-secondary-color); font-size: .84rem; }
+    .pd-empty-icon { font-size: 1.5rem; margin-bottom: .5rem; opacity: .55; }
+    .pd-card-footer {
+        background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color);
+        padding: .65rem 1rem; font-size: .72rem; color: var(--bs-secondary-color);
+    }
+    .pd-type-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: .32rem; background: var(--bs-success); vertical-align: middle; }
+    @media (max-width: 575.98px) {
+        .pd-stat { padding: .85rem; }
+        .pd-stat-value { font-size: 1.55rem; }
+        .pd-stat-label { font-size: .67rem; }
+        .pd-stat-icon { flex-basis: 32px; width: 32px; height: 32px; }
+        .pd-table thead th, .pd-table tbody td { padding: .6rem .65rem; }
     }
 </style>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
-
-<!--begin::App Content Header-->
+<?php
+$formatQty = static function ($value): string {
+    $qty = (float) $value;
+    return number_format($qty, abs($qty - round($qty)) < 0.001 ? 0 : 2, ',', '.');
+};
+$typeLabels = [
+    'SALDO_AWAL' => 'Saldo Awal',
+    'PENERIMAAN' => 'Barang Masuk',
+    'PENGELUARAN' => 'Barang Keluar',
+    'TRANSFER' => 'Pindah Area',
+    'PENEMPATAN' => 'Penempatan',
+    'PENGEMBALIAN' => 'Pengembalian',
+    'PERUBAHAN_KONDISI' => 'Perubahan Kondisi',
+    'PENYESUAIAN' => 'Penyesuaian',
+    'PENGHAPUSAN' => 'Penghapusan',
+];
+?>
 <div class="app-content-header">
     <div class="container-fluid">
-        <div class="row align-items-center">
+        <div class="row align-items-center g-2">
             <div class="col-sm-8">
-                <h1 class="mb-1 fs-3">PENDATAAN BARANG</h1>
-                <div class="pendataan-intro">
-                    Selamat datang, <?= esc(session()->get('full_name')) ?>.
-                    Kelola data barang, transaksi, saldo, dan laporan dalam satu halaman.
-                </div>
+                <div class="text-secondary small text-uppercase fw-semibold">Pendataan Barang / Ringkasan</div>
+                <h1 class="mb-1 fs-3">DASHBOARD PENDATAAN BARANG</h1>
+                <p class="pd-dashboard-intro mb-0">Monitoring persediaan, kebutuhan area, dan aktivitas transaksi.</p>
+            </div>
+            <div class="col-sm-4 text-sm-end">
+                <span class="pd-dashboard-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    Per <?= esc(date('d/m/Y', strtotime($asOf))) ?>
+                </span>
             </div>
         </div>
     </div>
 </div>
-<!--end::App Content Header-->
 
-<!--begin::App Content-->
 <div class="app-content">
     <div class="container-fluid">
-
-        <div class="row g-3">
-            <?php
-            $menu = [
-                [
-                    'Master Data',
-                    'fa-database',
-                    'Factory, area, kategori, satuan, barang, dan kebutuhan tiap Area.',
-                    base_url('pendataan/master/factory'),
-                ],
-                [
-                    'Transaksi',
-                    'fa-right-left',
-                    'Barang masuk, barang keluar, dan pindah area.',
-                    base_url('pendataan/transaksi'),
-                ],
-                [
-                    'Saldo Barang',
-                    'fa-warehouse',
-                    'Jumlah barang berdasarkan area, kondisi, dan kebutuhan standar.',
-                    base_url('pendataan/saldo'),
-                ],
-                [
-                    'Laporan',
-                    'fa-file-lines',
-                    'Saldo per Area, riwayat barang masuk/keluar, dan mutasi pindah area.',
-                    base_url('pendataan/laporan'),
-                ],
-            ];
-
-            foreach ($menu as [$judul, $ikon, $deskripsi, $url]):
-            ?>
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <div class="card pendataan-menu-card shadow-sm mb-0">
-                        <div class="card-body p-4">
-                            <div class="pendataan-menu-icon">
-                                <i class="fa-solid <?= esc($ikon) ?>"></i>
-                            </div>
-                            <h2 class="pendataan-menu-title"><?= esc($judul) ?></h2>
-                            <p class="pendataan-menu-description mb-3"><?= esc($deskripsi) ?></p>
-                            <?php if ($url): ?>
-                                <a href="<?= esc($url, 'attr') ?>" class="btn btn-success btn-sm fw-bold">
-                                    <?= $judul === 'Master Data' ? 'BUKA MASTER DATA' : ($judul === 'Transaksi' ? 'BUKA TRANSAKSI' : ($judul === 'Saldo Barang' ? 'BUKA SALDO BARANG' : 'BUKA LAPORAN')) ?>
-                                    <i class="fa-solid fa-arrow-right ms-1"></i>
-                                </a>
-                            <?php else: ?>
-                                <span class="badge rounded-pill text-bg-secondary pendataan-status">
-                                    SEGERA HADIR
-                                </span>
-                            <?php endif; ?>
-                        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-xl-3">
+                <div class="pd-stat">
+                    <div class="pd-stat-head">
+                        <span class="pd-stat-label">Total Area</span>
+                        <span class="pd-stat-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
                     </div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['area'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Area berstatus aktif</div>
                 </div>
-            <?php endforeach; ?>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pd-stat">
+                    <div class="pd-stat-head">
+                        <span class="pd-stat-label">Jenis Barang</span>
+                        <span class="pd-stat-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['barang'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Jenis pada master aktif</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pd-stat">
+                    <div class="pd-stat-head">
+                        <span class="pd-stat-label">Kebutuhan Kurang</span>
+                        <span class="pd-stat-icon pd-icon-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['kurang'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Kombinasi area dan barang</div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="pd-stat">
+                    <div class="pd-stat-head">
+                        <span class="pd-stat-label">Transaksi Hari Ini</span>
+                        <span class="pd-stat-icon"><i class="fa-solid fa-right-left" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="pd-stat-value"><?= number_format((int) $summary['transaksi_hari_ini'], 0, ',', '.') ?></div>
+                    <div class="pd-stat-note">Transaksi yang sudah diposting</div>
+                </div>
+            </div>
         </div>
 
+        <div class="row g-3">
+            <div class="col-12 col-xl-7">
+                <section class="card pd-data-card mb-0" aria-labelledby="pd-shortage-title">
+                    <div class="card-header">
+                        <h2 id="pd-shortage-title" class="card-title mb-0">Barang di Bawah Standar</h2>
+                        <span class="pd-count-note"><?= number_format((int) $summary['kurang'], 0, ',', '.') ?> kekurangan</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <?php if (empty($shortages)): ?>
+                            <div class="pd-empty">
+                                <div class="pd-empty-icon"><i class="fa-regular fa-circle-check" aria-hidden="true"></i></div>
+                                Tidak ada kebutuhan yang kurang berdasarkan standar aktif.
+                            </div>
+                        <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover pd-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Area</th>
+                                            <th>Barang</th>
+                                            <th class="text-end">Stok Baik</th>
+                                            <th class="text-end">Standar</th>
+                                            <th class="text-end">Kurang</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($shortages as $item): ?>
+                                            <tr>
+                                                <td>
+                                                    <div class="pd-primary"><?= esc($item['nama_area']) ?></div>
+                                                    <div class="pd-secondary"><?= esc($item['kode_area']) ?></div>
+                                                </td>
+                                                <td>
+                                                    <div class="pd-primary"><?= esc($item['nama_barang']) ?></div>
+                                                    <div class="pd-secondary"><?= esc($item['kode_barang']) ?> · <?= esc($item['kode_satuan'] ?? '-') ?></div>
+                                                </td>
+                                                <td class="pd-numeric"><?= $formatQty($item['stok_baik']) ?></td>
+                                                <td class="pd-numeric"><?= $formatQty($item['jumlah_standar']) ?></td>
+                                                <td class="pd-numeric pd-shortage">−<?= $formatQty($item['kekurangan']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="pd-card-footer">Menampilkan maksimal 8 kebutuhan dengan tingkat pemenuhan terendah. Stok hanya menghitung kondisi BAIK.</div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-5">
+                <section class="card pd-data-card mb-0" aria-labelledby="pd-recent-title">
+                    <div class="card-header">
+                        <h2 id="pd-recent-title" class="card-title mb-0">Aktivitas Transaksi Terbaru</h2>
+                        <span class="pd-count-note">8 terakhir</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <?php if (empty($recentTransactions)): ?>
+                            <div class="pd-empty">
+                                <div class="pd-empty-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+                                Belum ada transaksi yang sudah diposting.
+                            </div>
+                        <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover pd-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Waktu</th>
+                                            <th>Transaksi</th>
+                                            <th>Area Terkait</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($recentTransactions as $transaction): ?>
+                                            <tr>
+                                                <td class="text-nowrap">
+                                                    <div class="pd-primary"><?= esc(date('d/m/Y', strtotime($transaction['tanggal_transaksi']))) ?></div>
+                                                    <div class="pd-secondary"><?= esc(date('H:i', strtotime($transaction['tanggal_transaksi']))) ?></div>
+                                                </td>
+                                                <td>
+                                                    <div class="pd-primary"><?= esc($transaction['nomor_transaksi']) ?></div>
+                                                    <div class="pd-secondary">
+                                                        <span class="pd-type-dot" aria-hidden="true"></span><?= esc($typeLabels[$transaction['jenis_transaksi']] ?? $transaction['jenis_transaksi']) ?>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="pd-primary"><?= esc($transaction['area_ringkas']) ?></div>
+                                                    <div class="pd-secondary"><?= esc($transaction['nama_pencatat'] ?: $transaction['username'] ?: '-') ?></div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="pd-card-footer">Hanya transaksi berstatus DIPOSTING yang ditampilkan.</div>
+                </section>
+            </div>
+        </div>
     </div>
 </div>
-<!--end::App Content-->
 
 <?= $this->endSection() ?>
