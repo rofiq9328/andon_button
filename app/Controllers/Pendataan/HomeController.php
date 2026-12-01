@@ -106,11 +106,80 @@ class HomeController extends BaseController
             ->get()
             ->getResultArray();
 
+
+        // Hanya aktivitas yang sudah memengaruhi saldo. Batasi 8 transaksi
+        // terbaru agar dashboard tetap cepat dan tanpa N+1 query detail.
+        $recentTransactions = $db->table('transaksi_barang t')
+            ->select([
+                't.id_transaksi',
+                't.nomor_transaksi',
+                't.jenis_transaksi',
+                't.tanggal_transaksi',
+                'u.full_name AS nama_pencatat',
+                'u.username',
+            ])
+            ->join('users u', 'u.id = t.dibuat_oleh', 'left')
+            ->where('t.status_transaksi', 'DIPOSTING')
+            ->orderBy('t.tanggal_transaksi', 'DESC')
+            ->orderBy('t.id_transaksi', 'DESC')
+            ->limit(8)
+            ->get()
+            ->getResultArray();
+
+        $areasByTransaction = [];
+        if ($recentTransactions !== []) {
+            $ids = array_map('intval', array_column($recentTransactions, 'id_transaksi'));
+            $types = [];
+            foreach ($recentTransactions as $transaction) {
+                $types[(int) $transaction['id_transaksi']] = $transaction['jenis_transaksi'];
+            }
+
+            $details = $db->table('detail_transaksi_barang d')
+                ->select('d.id_transaksi, asal.nama_area AS area_asal, tujuan.nama_area AS area_tujuan')
+                ->join('area asal', 'asal.id_area = d.id_area_asal', 'left')
+                ->join('area tujuan', 'tujuan.id_area = d.id_area_tujuan', 'left')
+                ->whereIn('d.id_transaksi', $ids)
+                ->get()
+                ->getResultArray();
+
+            foreach ($details as $detail) {
+                $id = (int) $detail['id_transaksi'];
+                $from = trim((string) ($detail['area_asal'] ?? ''));
+                $to = trim((string) ($detail['area_tujuan'] ?? ''));
+                $type = $types[$id] ?? '';
+
+                if ($type === 'TRANSFER' && $from !== '' && $to !== '') {
+                    $label = $from . ' → ' . $to;
+                } elseif (in_array($type, ['PENERIMAAN', 'SALDO_AWAL', 'PENEMPATAN'], true)) {
+                    $label = $to !== '' ? $to : $from;
+                } elseif ($type === 'PENGELUARAN') {
+                    $label = $from !== '' ? $from : $to;
+                } else {
+                    $label = $from !== '' && $to !== '' && $from !== $to
+                        ? $from . ' → ' . $to
+                        : ($to !== '' ? $to : $from);
+                }
+
+                if ($label !== '') {
+                    $areasByTransaction[$id][$label] = $label;
+                }
+            }
+        }
+
+        foreach ($recentTransactions as &$transaction) {
+            $areas = array_values($areasByTransaction[(int) $transaction['id_transaksi']] ?? []);
+            $transaction['area_ringkas'] = $areas === []
+                ? '-'
+                : $areas[0] . (count($areas) > 1 ? ' +' . (count($areas) - 1) . ' lainnya' : '');
+        }
+        unset($transaction);
+
         return view('pendataan/dashboard', [
             'title' => 'Dashboard Pendataan Barang',
             'summary' => $summary,
             'shortageAreas' => $shortageAreas,
             'damagedItems' => $damagedItems,
+            'recentTransactions' => $recentTransactions,
             'asOf' => $today,
         ]);
     }
