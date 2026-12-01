@@ -65,6 +65,21 @@
         padding: .65rem 1rem; font-size: .72rem; color: var(--bs-secondary-color);
     }
     .pd-data-card.pd-danger-card { border-top-color: var(--bs-danger); }
+    .pd-table .pd-transaction-link {
+        color: var(--bs-success-text-emphasis); font-weight: 750;
+        text-decoration: none;
+    }
+    .pd-table .pd-transaction-link:hover { text-decoration: underline; }
+    .pd-table .pd-transaction-type {
+        display: inline-flex; align-items: center; gap: .3rem;
+        font-size: .72rem; font-weight: 650; color: var(--bs-secondary-color);
+    }
+    .pd-table .pd-transaction-type::before {
+        content: ''; display: inline-block; width: 6px; height: 6px;
+        border-radius: 50%; background: var(--bs-success);
+    }
+    .pd-card-link { color: var(--bs-success-text-emphasis); font-weight: 650; text-decoration: none; }
+    .pd-card-link:hover { text-decoration: underline; }
     .pd-table .pd-area-link { color: var(--bs-body-color); font-weight: 700; text-decoration: none; }
     .pd-table .pd-area-link:hover { color: var(--bs-success-text-emphasis); text-decoration: underline; }
     .pd-table .pd-damaged-count { font-weight: 750; color: var(--bs-danger-text-emphasis); }
@@ -90,6 +105,17 @@ $formatQty = static function ($value): string {
     $qty = (float) $value;
     return number_format($qty, abs($qty - round($qty)) < 0.001 ? 0 : 2, ',', '.');
 };
+$jenisTransaksi = [
+    'SALDO_AWAL' => 'Saldo Awal',
+    'PENERIMAAN' => 'Barang Masuk',
+    'PENGELUARAN' => 'Barang Keluar',
+    'TRANSFER' => 'Pindah Area',
+    'PENEMPATAN' => 'Penempatan',
+    'PENGEMBALIAN' => 'Pengembalian',
+    'PERUBAHAN_KONDISI' => 'Perubahan Kondisi',
+    'PENYESUAIAN' => 'Penyesuaian',
+    'PENGHAPUSAN' => 'Penghapusan',
+];
 ?>
 <div class="app-content-header">
     <div class="container-fluid">
@@ -257,6 +283,69 @@ $formatQty = static function ($value): string {
                         <?php endif; ?>
                     </div>
                     <div class="pd-card-footer">Maksimal 10 data stok RUSAK yang paling baru diperbarui. Tidak termasuk kondisi DALAM PERBAIKAN atau TIDAK LAYAK. Klik area untuk melihat saldo barangnya.</div>
+                </section>
+            </div>
+
+            <div class="col-12">
+                <section class="card pd-data-card mb-0" aria-labelledby="pd-transaction-title">
+                    <div class="card-header">
+                        <h2 id="pd-transaction-title" class="card-title mb-0">
+                            <i class="fa-solid fa-clock-rotate-left text-success me-1" aria-hidden="true"></i>
+                            Transaksi Terbaru
+                        </h2>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="pd-count-note"><?= count($recentTransactions) ?> terakhir</span>
+                            <a class="pd-card-link small" href="<?= base_url('pendataan/transaksi') ?>">Lihat Semua</a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <?php if (empty($recentTransactions)): ?>
+                            <div class="pd-empty">
+                                <div class="pd-empty-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+                                Belum ada transaksi yang sudah diposting.
+                            </div>
+                        <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover pd-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal &amp; Waktu</th>
+                                            <th>Nomor Transaksi</th>
+                                            <th>Jenis</th>
+                                            <th>Area Terkait</th>
+                                            <th>Dicatat Oleh</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($recentTransactions as $transaction): ?>
+                                            <tr>
+                                                <td class="text-nowrap">
+                                                    <div class="pd-primary"><?= esc(date('d/m/Y', strtotime($transaction['tanggal_transaksi']))) ?></div>
+                                                    <div class="pd-secondary"><?= esc(date('H:i', strtotime($transaction['tanggal_transaksi']))) ?></div>
+                                                </td>
+                                                <td>
+                                                    <a class="pd-transaction-link"
+                                                       href="<?= esc(base_url('pendataan/transaksi/detail/' . (int) $transaction['id_transaksi']), 'attr') ?>">
+                                                        <?= esc($transaction['nomor_transaksi']) ?>
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <span class="pd-transaction-type"><?= esc($jenisTransaksi[$transaction['jenis_transaksi']] ?? $transaction['jenis_transaksi']) ?></span>
+                                                </td>
+                                                <td>
+                                                    <div class="pd-primary"><?= esc($transaction['area_ringkas']) ?></div>
+                                                </td>
+                                                <td>
+                                                    <?= esc($transaction['nama_pencatat'] ?: $transaction['username'] ?: '-') ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="pd-card-footer">Menampilkan maksimal 8 transaksi terakhir dengan status DIPOSTING. Klik nomor transaksi untuk melihat rincian lengkap.</div>
                 </section>
             </div>
         </div>
