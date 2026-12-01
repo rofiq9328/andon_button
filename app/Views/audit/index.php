@@ -65,48 +65,65 @@
                                     <?php endif; ?>
 
                                     <?php foreach ($sessions as $s): ?>
-                                        <?php $pct = $s['total'] > 0 ? (int) round($s['terisi'] / $s['total'] * 100) : 0; ?>
+                                        <?php
+                                            $hasSession = !empty($s['id']);
+                                            $pct = $hasSession && $s['total'] > 0
+                                                ? (int) round($s['terisi'] / $s['total'] * 100)
+                                                : 0;
+                                        ?>
                                         <tr>
-                                            <td class="fw-bold text-dark"><?= esc($s['full_name'] ?? $s['username'] ?? '-') ?></td>
+                                            <td class="fw-bold text-dark"><?= esc($s['full_name'] ?: $s['username'] ?: '-') ?></td>
                                             <td>
-                                                <span class="badge text-bg-<?= $s['editable'] ? 'success' : 'secondary' ?>">
-                                                    <?= $s['editable'] ? 'AKTIF' : 'TERKUNCI' ?>
-                                                </span>
+                                                <?php if (!$hasSession): ?>
+                                                    <span class="badge text-bg-secondary">BELUM ADA SESI</span>
+                                                <?php else: ?>
+                                                    <span class="badge text-bg-<?= $s['editable'] ? 'success' : 'secondary' ?>">
+                                                        <?= $s['editable'] ? 'AKTIF' : 'TERKUNCI' ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </td>
                                             <td>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <div class="progress progress-sm flex-grow-1">
-                                                        <div class="progress-bar bg-success" style="width: <?= $pct ?>%"></div>
+                                                <?php if ($hasSession): ?>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div class="progress progress-sm flex-grow-1">
+                                                            <div class="progress-bar bg-success" style="width: <?= $pct ?>%"></div>
+                                                        </div>
+                                                        <span class="small text-secondary text-nowrap">
+                                                            <?= (int) $s['terisi'] ?> / <?= (int) $s['total'] ?>
+                                                        </span>
                                                     </div>
-                                                    <span class="small text-secondary text-nowrap">
-                                                        <?= (int) $s['terisi'] ?> / <?= (int) $s['total'] ?>
-                                                    </span>
-                                                </div>
+                                                <?php else: ?>
+                                                    <span class="small text-secondary">-</span>
+                                                <?php endif; ?>
                                             </td>
                                             <td class="small text-secondary">
-                                                <?= !empty($s['submitted_at']) ? esc($s['updated_at'] ?? $s['submitted_at']) : '-' ?>
+                                                <?= $hasSession && !empty($s['submitted_at']) ? esc($s['updated_at'] ?? $s['submitted_at']) : '-' ?>
                                             </td>
                                             <td class="text-end">
-                                                <div class="d-flex gap-2 justify-content-end flex-wrap">
-                                                    <a href="<?= base_url('audit-andon/sesi/' . (int) $s['id']) ?>"
-                                                       class="btn btn-success btn-sm fw-bold shadow-sm">LIHAT</a>
+                                                <?php if ($hasSession): ?>
+                                                    <div class="d-flex gap-2 justify-content-end flex-wrap">
+                                                        <a href="<?= base_url('audit-andon/sesi/' . (int) $s['id']) ?>"
+                                                           class="btn btn-success btn-sm fw-bold shadow-sm">LIHAT</a>
 
-                                                    <?php if (!$s['editable']): ?>
-                                                        <form method="post" action="<?= base_url('audit-andon/buka/' . (int) $s['id']) ?>">
+                                                        <?php if (!$s['editable']): ?>
+                                                            <form method="post" action="<?= base_url('audit-andon/buka/' . (int) $s['id']) ?>">
+                                                                <?= csrf_field() ?>
+                                                                <button type="submit" class="btn btn-warning btn-sm fw-bold shadow-sm">BUKA KEMBALI</button>
+                                                            </form>
+                                                        <?php endif; ?>
+
+                                                        <form method="post"
+                                                              action="<?= base_url('audit-andon/hapus-sesi/' . (int) $s['id']) ?>"
+                                                              class="audit-session-delete-form">
                                                             <?= csrf_field() ?>
-                                                            <button type="submit" class="btn btn-warning btn-sm fw-bold shadow-sm">BUKA KEMBALI</button>
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm fw-bold shadow-sm">
+                                                                <i class="fa-solid fa-trash-can me-1"></i> HAPUS
+                                                            </button>
                                                         </form>
-                                                    <?php endif; ?>
-
-                                                    <form method="post"
-                                                          action="<?= base_url('audit-andon/hapus-sesi/' . (int) $s['id']) ?>"
-                                                          class="audit-session-delete-form">
-                                                        <?= csrf_field() ?>
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm fw-bold shadow-sm">
-                                                            <i class="fa-solid fa-trash-can me-1"></i> HAPUS
-                                                        </button>
-                                                    </form>
-                                                </div>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <span class="small text-secondary">-</span>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
