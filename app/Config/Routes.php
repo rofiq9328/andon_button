@@ -118,6 +118,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         // Kebutuhan Area: daftar dapat dibaca semua role Pendataan.
         // Modal multi-barang serta API/penyimpanan hanya untuk Admin.
         $routes->get('master/kebutuhan-area', 'Pendataan\StandarBarangAreaController::index', $rolesPendataan);
+        // Detail per area dibaca melalui modal oleh seluruh role Pendataan.
+        $routes->get('master/kebutuhan-area/detail/(:num)', 'Pendataan\StandarBarangAreaController::areaDetails/$1', $rolesPendataan);
         // Kompatibilitas tautan lama: buka modal di halaman daftar.
         $routes->get('master/kebutuhan-area/atur', 'Pendataan\StandarBarangAreaController::legacyAreaEditor', ['filter' => 'role:admin']);
         $routes->get('master/kebutuhan-area/data', 'Pendataan\StandarBarangAreaController::areaData', ['filter' => 'role:admin']);
