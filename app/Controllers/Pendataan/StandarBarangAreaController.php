@@ -5,7 +5,6 @@ namespace App\Controllers\Pendataan;
 use App\Controllers\BaseController;
 use App\Libraries\Roles;
 use App\Models\Pendataan\AreaModel;
-use App\Models\Pendataan\BarangModel;
 use App\Models\Pendataan\StandarBarangAreaModel;
 
 class StandarBarangAreaController extends BaseController
@@ -87,10 +86,19 @@ class StandarBarangAreaController extends BaseController
             ->orderBy('nama_area', 'ASC')
             ->findAll();
 
-        $barang = (new BarangModel())
-            ->where('status', 1)
-            ->orderBy('nama_barang', 'ASC')
-            ->findAll();
+        // Katalog dipakai modal untuk memilih banyak barang sekaligus,
+        // termasuk kategori dan satuan sebagai pembeda saat mencari.
+        $barang = $db->table('barang b')
+            ->select([
+                'b.id_barang', 'b.kode_barang', 'b.nama_barang',
+                'b.id_kategori', 'b.merek', 'b.model_tipe',
+                'k.nama_kategori', 'u.kode_satuan',
+            ])
+            ->join('kategori_barang k', 'k.id_kategori = b.id_kategori', 'left')
+            ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
+            ->where('b.status', 1)
+            ->orderBy('b.nama_barang', 'ASC')
+            ->get()->getResultArray();
 
         return view('pendataan/master/kebutuhan_area', [
             'title'        => 'Kebutuhan Area',
@@ -112,94 +120,44 @@ class StandarBarangAreaController extends BaseController
      * menampilkan standar yang sedang berlaku pada tanggal efektif.
      * Riwayat standar lama tetap tersedia di halaman daftar.
      */
-    public function manageArea()
+    /**
+     * Berikan daftar kebutuhan yang berlaku untuk modal sesuai area + tanggal.
+     * Tidak mengubah data dan hanya bisa dipanggil Admin.
+     */
+    public function areaData()
     {
-        if ($response = $this->adminOnly()) {
-            return $response;
+        if (!Roles::has('admin')) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'ok' => false, 'message' => 'Akses hanya untuk Admin.',
+            ]);
         }
 
-        $db = db_connect();
-        $today = date('Y-m-d');
-        $dateRaw = trim((string) $this->request->getGet('mulai'));
-        $effectiveDate = $this->isValidDate($dateRaw) && $dateRaw >= $today
-            ? $dateRaw : $today;
-
-        $areas = (new AreaModel())->where('status', 1)
-            ->orderBy('nama_area', 'ASC')->findAll();
         $areaRaw = trim((string) $this->request->getGet('area'));
         $areaId = ctype_digit($areaRaw) ? (int) $areaRaw : 0;
-        $selectedArea = null;
-        foreach ($areas as $area) {
-            if ((int) $area['id_area'] === $areaId) {
-                $selectedArea = $area;
-                break;
-            }
-        }
-        if ($areaId && !$selectedArea) {
-            return redirect()->to('pendataan/master/kebutuhan-area/atur')
-                ->with('error', 'Area tidak ditemukan atau sudah nonaktif.');
+        $effectiveDate = trim((string) $this->request->getGet('mulai'));
+        $today = date('Y-m-d');
+
+        if ($areaId < 1 || !$this->isValidDate($effectiveDate) || $effectiveDate < $today) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'ok' => false, 'message' => 'Pilih area dan tanggal berlaku yang valid.',
+            ]);
         }
 
-        // Data barang tersedia untuk pencarian sisi-klien. Tidak dibuat
-        // satu baris standar untuk semua barang secara otomatis.
-        $goods = $db->table('barang b')
-            ->select('b.id_barang, b.kode_barang, b.nama_barang, u.kode_satuan')
-            ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
-            ->where('b.status', 1)
-            ->orderBy('b.nama_barang', 'ASC')
-            ->get()->getResultArray();
-
-        $existing = $selectedArea
-            ? $this->getActiveAreaStandards($areaId, $effectiveDate)
-            : [];
-
-        // Salin hanya sebagai daftar usulan yang bisa dihapus satu-satu.
-        // Tidak mengubah target dan tidak menimpa barang yang sudah ada.
-        $copyRows = [];
-        $sourceArea = null;
-        $sourceRaw = trim((string) $this->request->getGet('salin_dari'));
-        $sourceId = ctype_digit($sourceRaw) ? (int) $sourceRaw : 0;
-        if ($selectedArea && $sourceId && $sourceId !== $areaId) {
-            foreach ($areas as $area) {
-                if ((int) $area['id_area'] === $sourceId) {
-                    $sourceArea = $area;
-                    break;
-                }
-            }
-            if ($sourceArea !== null) {
-                $currentGoods = array_fill_keys(array_map('intval', array_column($existing, 'id_barang')), true);
-                foreach ($this->getActiveAreaStandards($sourceId, $effectiveDate) as $row) {
-                    $goodId = (int) $row['id_barang'];
-                    if (!isset($currentGoods[$goodId]) && !isset($copyRows[$goodId])) {
-                        $copyRows[$goodId] = [
-                            'id_barang' => $goodId,
-                            'jumlah_standar' => $row['jumlah_standar'],
-                        ];
-                    }
-                }
-                $copyRows = array_values($copyRows);
-            }
+        $area = (new AreaModel())->where('status', 1)->find($areaId);
+        if (!$area) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'ok' => false, 'message' => 'Area tidak tersedia atau sudah nonaktif.',
+            ]);
         }
 
-        $draft = session()->getFlashdata('bulk_draft');
-        if (!is_array($draft)
-            || (int) ($draft['id_area'] ?? 0) !== $areaId
-            || ($draft['berlaku_mulai'] ?? '') !== $effectiveDate
-        ) {
-            $draft = [];
-        }
-
-        return view('pendataan/master/kebutuhan_area_bulk', [
-            'title'         => 'Atur Kebutuhan Area',
-            'areas'         => $areas,
-            'goods'         => $goods,
-            'selectedArea'  => $selectedArea,
-            'existing'      => $existing,
-            'effectiveDate' => $effectiveDate,
-            'sourceArea'    => $sourceArea,
-            'copyRows'      => $copyRows,
-            'draft'         => $draft,
-            'errors'        => session()->getFlashdata('bulk_errors') ?? [],
+        return $this->response->setJSON([
+            'ok' => true,
+            'area' => [
+                'id_area' => (int) $area['id_area'],
+                'nama_area' => $area['nama_area'],
+                'kode_area' => $area['kode_area'],
+            ],
+            'existing' => $this->getActiveAreaStandards($areaId, $effectiveDate),
         ]);
     }
 
@@ -261,8 +219,9 @@ class StandarBarangAreaController extends BaseController
         $newInput = is_array($newInput) ? $newInput : [];
 
         $validDate = $this->isValidDate($effectiveDate) && $effectiveDate >= $today;
-        $url = 'pendataan/master/kebutuhan-area/atur?area=' . $areaId .
-            '&mulai=' . rawurlencode($validDate ? $effectiveDate : $today);
+        $url = 'pendataan/master/kebutuhan-area?area=' . $areaId .
+            '&modal=1&mulai=' . rawurlencode($validDate ? $effectiveDate : $today);
+        $returnUrl = 'pendataan/master/kebutuhan-area?area=' . $areaId;
         $fail = static function (array $errors) use ($url, $areaId, $effectiveDate, $existingInput, $newInput) {
             return redirect()->to($url)
                 ->with('bulk_errors', $errors)
@@ -364,7 +323,7 @@ class StandarBarangAreaController extends BaseController
             return $fail(array_values(array_unique($errors)));
         }
         if ($changed === [] && $toInsert === []) {
-            return redirect()->to($url)->with('success', 'Tidak ada perubahan kebutuhan yang perlu disimpan.');
+            return redirect()->to($returnUrl)->with('success', 'Tidak ada perubahan kebutuhan yang perlu disimpan.');
         }
 
         if (!$db->transBegin()) {
@@ -485,7 +444,7 @@ class StandarBarangAreaController extends BaseController
                 : 'Penyimpanan gagal. Periksa data dan coba lagi.']);
         }
 
-        return redirect()->to($url)->with(
+        return redirect()->to($returnUrl)->with(
             'success',
             count($toInsert) . ' kebutuhan baru ditambahkan dan ' .
             count($changed) . ' kebutuhan diperbarui untuk area ini.'
@@ -533,141 +492,6 @@ class StandarBarangAreaController extends BaseController
         }
 
         return $builder->countAllResults() > 0;
-    }
-
-    private function validatedInput(?int $exceptId = null): array
-    {
-        $areaRaw = trim((string) $this->request->getPost('id_area'));
-        $barangRaw = trim((string) $this->request->getPost('id_barang'));
-        $jumlahRaw = trim((string) $this->request->getPost('jumlah_standar'));
-        $mulai = trim((string) $this->request->getPost('berlaku_mulai'));
-        $sampai = trim((string) $this->request->getPost('berlaku_sampai'));
-        $keterangan = trim((string) $this->request->getPost('keterangan'));
-        $status = (string) ($this->request->getPost('status') ?? '1');
-        $errors = [];
-
-        $areaId = null;
-        $barangId = null;
-
-        if ($areaRaw === '' || !ctype_digit($areaRaw) || (int) $areaRaw < 1) {
-            $errors[] = 'Area wajib dipilih.';
-        } else {
-            $areaId = (int) $areaRaw;
-            if (!(new AreaModel())->where('status', 1)->find($areaId)) {
-                $errors[] = 'Area tidak ditemukan atau sudah nonaktif.';
-            }
-        }
-
-        if ($barangRaw === '' || !ctype_digit($barangRaw) || (int) $barangRaw < 1) {
-            $errors[] = 'Barang wajib dipilih.';
-        } else {
-            $barangId = (int) $barangRaw;
-            if (!(new BarangModel())->where('status', 1)->find($barangId)) {
-                $errors[] = 'Barang tidak ditemukan atau sudah nonaktif.';
-            }
-        }
-
-        $jumlahStandar = null;
-        if (!preg_match('/^\d{1,12}(?:\.\d{1,2})?$/', $jumlahRaw) || (float) $jumlahRaw <= 0) {
-            $errors[] = 'Jumlah standar harus lebih dari nol dan maksimal dua angka desimal.';
-        } else {
-            $jumlahStandar = number_format((float) $jumlahRaw, 2, '.', '');
-        }
-
-        if (!$this->isValidDate($mulai)) {
-            $errors[] = 'Tanggal Berlaku Mulai wajib diisi dengan tanggal yang benar.';
-        }
-
-        $sampaiValue = null;
-        if ($sampai !== '') {
-            if (!$this->isValidDate($sampai)) {
-                $errors[] = 'Tanggal Berlaku Sampai tidak valid.';
-            } elseif ($this->isValidDate($mulai) && $sampai < $mulai) {
-                $errors[] = 'Tanggal Berlaku Sampai tidak boleh sebelum Berlaku Mulai.';
-            } else {
-                $sampaiValue = $sampai;
-            }
-        }
-
-        if (strlen($keterangan) > 5000) {
-            $errors[] = 'Keterangan maksimal 5.000 karakter.';
-        }
-
-        if (!in_array($status, ['0', '1'], true)) {
-            $errors[] = 'Status Kebutuhan Area tidak valid.';
-        }
-
-        if (
-            $areaId !== null
-            && $barangId !== null
-            && $this->isValidDate($mulai)
-            && ($sampai === '' || $sampaiValue !== null)
-            && $status === '1'
-            && $this->hasOverlap($areaId, $barangId, $mulai, $sampaiValue, $exceptId)
-        ) {
-            $errors[] = 'Periode standar barang ini bertumpuk dengan standar aktif lain pada Area yang sama. Akhiri periode sebelumnya terlebih dahulu.';
-        }
-
-        return [[
-            'id_area'        => $areaId,
-            'id_barang'      => $barangId,
-            'jumlah_standar' => $jumlahStandar,
-            'berlaku_mulai'  => $mulai,
-            'berlaku_sampai' => $sampaiValue,
-            'keterangan'     => $keterangan === '' ? null : $keterangan,
-            'status'         => (int) $status,
-        ], array_values(array_unique($errors))];
-    }
-
-    public function store()
-    {
-        if ($response = $this->adminOnly()) {
-            return $response;
-        }
-
-        [$data, $errors] = $this->validatedInput();
-        if ($errors) {
-            return redirect()->back()->withInput()->with('errors', $errors);
-        }
-
-        $data['created_by'] = (int) (session()->get('user_id') ?? 0) ?: null;
-
-        if (!(new StandarBarangAreaModel())->insert($data)) {
-            return redirect()->back()->withInput()
-                ->with('errors', ['Kebutuhan Area gagal disimpan. Periksa apakah periode dan barang sudah terdaftar.']);
-        }
-
-        return redirect()->to('pendataan/master/kebutuhan-area')
-            ->with('success', 'Kebutuhan Area berhasil ditambahkan.');
-    }
-
-    public function update(int $id)
-    {
-        if ($response = $this->adminOnly()) {
-            return $response;
-        }
-
-        $model = new StandarBarangAreaModel();
-        if (!$model->find($id)) {
-            return redirect()->to('pendataan/master/kebutuhan-area')
-                ->with('error', 'Data Kebutuhan Area tidak ditemukan.');
-        }
-
-        [$data, $errors] = $this->validatedInput($id);
-        if ($errors) {
-            return redirect()->back()->withInput()
-                ->with('errors', $errors)
-                ->with('edit_standar_id', $id);
-        }
-
-        if (!$model->update($id, $data)) {
-            return redirect()->back()->withInput()
-                ->with('errors', ['Perubahan Kebutuhan Area gagal disimpan.'])
-                ->with('edit_standar_id', $id);
-        }
-
-        return redirect()->to('pendataan/master/kebutuhan-area')
-            ->with('success', 'Kebutuhan Area berhasil diperbarui.');
     }
 
     public function toggleStatus(int $id)
