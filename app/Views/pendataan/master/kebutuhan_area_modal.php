@@ -328,13 +328,17 @@ document.addEventListener('DOMContentLoaded', () => {
  copyButton.addEventListener('click',async()=>{
   if(!currentArea||!copyArea.value)return;
   if(copyArea.value===currentArea){alertError('Area sumber harus berbeda.');return;}
+  const targetArea=currentArea,targetDate=currentDate,sourceArea=copyArea.value;
   copyButton.disabled=true;el('needsCopyInfo').textContent='Memuat daftar area sumber...';clearError();
   try{
-   const source=await fetchArea(copyArea.value,currentDate);let n=0;
+   const source=await fetchArea(sourceArea,targetDate);
+   // Jangan memasukkan hasil lama ke area lain saat pilihan berubah.
+   if(currentArea!==targetArea||currentDate!==targetDate)return;
+   let n=0;
    for(const row of source.existing){const good=goodsById.get(String(row.id_barang));if(good&&addGood(good,row.jumlah_standar))n++;}
    el('needsCopyInfo').textContent=n+' barang ditambahkan sebagai usulan. Hapus yang tidak dibutuhkan.';
    drawPicker();
-  }catch(e){alertError('Gagal menyalin kebutuhan: '+e.message)}
+  }catch(e){if(currentArea===targetArea&&currentDate===targetDate)alertError('Gagal menyalin kebutuhan: '+e.message)}
   finally{copyButton.disabled=false}
  });
  form.addEventListener('submit',event=>{
