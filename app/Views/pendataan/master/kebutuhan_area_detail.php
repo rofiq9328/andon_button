@@ -87,8 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
  const modalElement=document.getElementById('areaNeedsDetailModal');
  if(!modalElement)return;
  const modal=bootstrap.Modal.getOrCreateInstance(modalElement);
- const detailUrl=<?= json_encode(base_url('pendataan/master/kebutuhan-area/detail/')) ?>;
- const statusUrl=<?= json_encode(base_url('pendataan/master/kebutuhan-area/status/')) ?>;
+ const detailUrl=<?= json_encode(base_url('pendataan/master/kebutuhan-area/detail')) ?>;
+ const statusUrl=<?= json_encode(base_url('pendataan/master/kebutuhan-area/status')) ?>;
  const isAdmin=<?= $isAdmin ? 'true' : 'false' ?>;
  const csrfName=<?= json_encode(csrf_token()) ?>;
  const csrfValue=<?= json_encode(csrf_hash()) ?>;
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
    if(isAdmin){
     const action=create('td','text-end');
     const form=create('form','d-inline');
-    form.method='post';form.action=statusUrl+encodeURIComponent(String(item.id_standar));
+    form.method='post';form.action=statusUrl.replace(/\/$/,'')+'/'+encodeURIComponent(String(item.id_standar));
     const token=create('input');token.type='hidden';token.name=csrfName;token.value=csrfValue;
     const button=create('button','btn btn-sm '+(Number(item.status)===1?'btn-outline-secondary':'btn-outline-success'),
      Number(item.status)===1?'Nonaktifkan':'Aktifkan');
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
   search.value='';filter.value='';
   modal.show();
   try{
-   const response=await fetch(detailUrl+encodeURIComponent(areaId),{
+   const response=await fetch(detailUrl.replace(/\/$/,'')+'/'+encodeURIComponent(areaId),{
     credentials:'same-origin',headers:{Accept:'application/json'}
    });
    const data=await response.json();
