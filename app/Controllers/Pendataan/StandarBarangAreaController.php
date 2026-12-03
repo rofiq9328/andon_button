@@ -26,26 +26,24 @@ class StandarBarangAreaController extends BaseController
         $areaFilter = trim((string) $this->request->getGet('area'));
         $keyword = trim((string) $this->request->getGet('q'));
 
-        // Hanya satu baris per area di daftar utama. Jumlah kebutuhan
-        // dihitung sekali untuk semua area, bukan query di setiap baris.
-        $dateSql = $db->escape($today);
-        $counts = $db->table('standar_barang_area s')
-            ->select(
-                's.id_area, ' .
-                'COUNT(DISTINCT s.id_barang) AS jenis_terdaftar, ' .
-                'COUNT(DISTINCT CASE WHEN s.status = 1 ' .
-                'AND s.berlaku_mulai <= ' . $dateSql . ' ' .
-                'AND (s.berlaku_sampai IS NULL OR s.berlaku_sampai >= ' . $dateSql . ') ' .
-                'THEN s.id_barang ELSE NULL END) AS jenis_berlaku',
-                false
-            )
-            ->groupBy('s.id_area')
+        // Ambil hanya standar yang berlaku hari ini dengan Query Builder.
+        // Hindari ekspresi COUNT/CASE SQL yang berbeda perilaku antar server.
+        $currentStandards = $db->table('standar_barang_area')
+            ->select(['id_area', 'id_barang'])
+            ->where('status', 1)
+            ->where('berlaku_mulai <=', $today)
+            ->groupStart()
+                ->where('berlaku_sampai', null)
+                ->orWhere('berlaku_sampai >=', $today)
+            ->groupEnd()
+            ->groupBy(['id_area', 'id_barang'])
             ->get()
             ->getResultArray();
 
         $countsByArea = [];
-        foreach ($counts as $entry) {
-            $countsByArea[(int) $entry['id_area']] = $entry;
+        foreach ($currentStandards as $entry) {
+            $id = (int) $entry['id_area'];
+            $countsByArea[$id] = ($countsByArea[$id] ?? 0) + 1;
         }
 
         $areas = (new AreaModel())
@@ -57,8 +55,7 @@ class StandarBarangAreaController extends BaseController
         $areasWithNeeds = 0;
         foreach ($areas as $area) {
             $areaId = (int) $area['id_area'];
-            $count = $countsByArea[$areaId] ?? [];
-            $active = (int) ($count['jenis_berlaku'] ?? 0);
+            $active = (int) ($countsByArea[$areaId] ?? 0);
             if ($active > 0) {
                 $areasWithNeeds++;
             }
@@ -71,7 +68,6 @@ class StandarBarangAreaController extends BaseController
             }
 
             $area['jenis_berlaku'] = $active;
-            $area['jenis_terdaftar'] = (int) ($count['jenis_terdaftar'] ?? 0);
             $areaRows[] = $area;
         }
 
