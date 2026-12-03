@@ -4,9 +4,30 @@ $bulkDraft = session()->getFlashdata('bulk_draft') ?? [];
 $autoOpen = !empty($bulkErrors) || (string) service('request')->getGet('modal') === '1';
 ?>
 <style>
- .needs-dialog .modal-content{border:0;border-radius:12px;overflow:hidden}
- .needs-dialog .modal-header,.needs-dialog .modal-footer{background:var(--bs-body-bg);padding:.9rem 1.2rem}
- .needs-dialog .modal-body{background:var(--bs-body-bg);padding:1rem 1.2rem}
+ /* Bootstrap mengatur scroll pada .modal-content > .modal-body.
+    Form adalah pembungkus tambahan: jadikan form flex agar footer tidak terpotong. */
+ .needs-dialog .modal-dialog-scrollable .modal-content{
+  border:0;border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;height:100%;min-height:0;
+ }
+ .needs-dialog #needsBulkForm{
+  display:flex;flex-direction:column;flex:1 1 auto;
+  min-height:0;min-width:0;overflow:hidden;
+ }
+ .needs-dialog #needsBulkForm > .modal-header,
+ .needs-dialog #needsBulkForm > .modal-footer{
+  flex:0 0 auto;background:var(--bs-body-bg);
+  padding:.9rem 1.2rem;
+ }
+ .needs-dialog #needsBulkForm > .modal-footer{
+  box-shadow:0 -2px 9px rgba(0,0,0,.045);
+ }
+ .needs-dialog #needsBulkForm > .modal-body{
+  flex:1 1 auto;min-height:0;min-width:0;
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  background:var(--bs-body-bg);padding:1rem 1.2rem;
+ }
  .needs-dialog .modal-title{font-size:1.05rem;font-weight:750;color:var(--bs-body-color)}
  .needs-dialog .form-label{font-size:.79rem;font-weight:700;color:var(--bs-secondary-color);margin-bottom:.32rem}
  .needs-dialog .form-control:focus,.needs-dialog .form-select:focus{border-color:var(--bs-success);box-shadow:0 0 0 .17rem rgba(25,135,84,.12)}
@@ -32,9 +53,16 @@ $autoOpen = !empty($bulkErrors) || (string) service('request')->getGet('modal') 
  .needs-copy{border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-tertiary-bg);padding:.7rem .9rem}
  .needs-copy summary{font-size:.82rem;font-weight:700;cursor:pointer}
  @media(max-width:575.98px){
-  .needs-dialog .modal-header,.needs-dialog .modal-body,.needs-dialog .modal-footer{padding:.8rem}
+  .needs-dialog #needsBulkForm > .modal-header,
+  .needs-dialog #needsBulkForm > .modal-body,
+  .needs-dialog #needsBulkForm > .modal-footer{padding:.8rem}
+  .needs-dialog .modal-footer .btn{font-size:.82rem}
   .needs-table td,.needs-table th{padding:.55rem .6rem}
   .needs-qty{width:100px}
+ }
+ @media(max-height:700px){
+  .needs-dialog #needsBulkForm > .modal-body{padding-top:.7rem;padding-bottom:.7rem}
+  .needs-products{max-height:160px}
  }
 </style>
 <div class="modal fade needs-dialog" id="needsBulkModal" tabindex="-1" aria-labelledby="needsBulkTitle"
@@ -84,7 +112,7 @@ $autoOpen = !empty($bulkErrors) || (string) service('request')->getGet('modal') 
         <div><h3>Kebutuhan yang sudah ada</h3><div class="needs-sub">Jumlah bisa diedit langsung; barang yang tidak diubah tetap sama.</div></div>
         <span class="badge text-bg-secondary" id="needsExistingCount">0 barang</span>
        </div>
-       <div class="table-responsive" style="max-height:210px">
+       <div class="table-responsive">
         <table class="table table-hover needs-table">
          <thead><tr><th>Nama barang</th><th>Satuan</th><th>Berlaku sejak</th><th class="text-end">Jumlah standar</th></tr></thead>
          <tbody id="needsExistingRows"></tbody>
@@ -118,7 +146,7 @@ $autoOpen = !empty($bulkErrors) || (string) service('request')->getGet('modal') 
           <div><h3>Barang yang akan ditambahkan</h3><div class="needs-sub">Isi standar pada setiap baris sebelum menyimpan.</div></div>
           <span class="badge text-bg-success" id="needsNewCount">0 barang</span>
          </div>
-         <div class="table-responsive" style="max-height:410px">
+         <div class="table-responsive">
           <table class="table table-hover needs-table">
            <thead><tr><th>Barang</th><th class="text-end">Jumlah</th><th class="text-end">Hapus</th></tr></thead>
            <tbody id="needsNewRows"></tbody>
