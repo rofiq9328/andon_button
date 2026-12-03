@@ -367,11 +367,19 @@ class StandarBarangAreaController extends BaseController
             return redirect()->to($url)->with('success', 'Tidak ada perubahan kebutuhan yang perlu disimpan.');
         }
 
-        $db->transBegin();
+        if (!$db->transBegin()) {
+            return $fail(['Database tidak dapat memulai penyimpanan. Silakan coba lagi.']);
+        }
         try {
             // Lock baris area untuk mencegah dua proses simpan-banyak pada
             // area sama membuat periode baru secara bersamaan.
-            $db->query('SELECT id_area FROM area WHERE id_area = ? FOR UPDATE', [$areaId]);
+            $lock = $db->query(
+                'SELECT id_area FROM area WHERE id_area = ? AND status = 1 FOR UPDATE',
+                [$areaId]
+            );
+            if ($lock === false || $lock->getRowArray() === null) {
+                throw new \RuntimeException('Area tidak ditemukan atau sudah nonaktif.');
+            }
             $fresh = $this->getActiveAreaStandards($areaId, $effectiveDate);
             $freshById = [];
             foreach ($fresh as $row) {
@@ -466,7 +474,9 @@ class StandarBarangAreaController extends BaseController
             if ($db->transStatus() === false) {
                 throw new \RuntimeException('Database menolak salah satu perubahan.');
             }
-            $db->transCommit();
+            if (!$db->transCommit()) {
+                throw new \RuntimeException('Transaksi database gagal disimpan.');
+            }
         } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Bulk kebutuhan area: ' . $e->getMessage());
