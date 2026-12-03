@@ -7,14 +7,6 @@
     .master-card .card-header{background:var(--bs-body-bg);border-bottom:1px solid var(--bs-border-color);padding:.85rem 1rem}
     .master-table th{background:var(--bs-tertiary-bg);color:var(--bs-secondary-color);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
     .master-table td{vertical-align:middle;font-size:.84rem}
-    .standard-modal .modal-content{border:0;border-radius:14px;overflow:hidden}
-    .standard-modal .modal-header{padding:1.1rem 1.35rem;background:#fff}
-    .standard-modal .modal-title{display:flex;align-items:center;gap:.75rem;font-size:1.05rem;font-weight:700;color:#212529}
-    .standard-modal .modal-title-icon{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#e8f5ee;color:#198754;font-size:1.1rem;flex-shrink:0}
-    .standard-modal .modal-body{padding:1.35rem}
-    .standard-modal .form-label{font-size:.88rem;font-weight:600;color:#343a40}
-    .standard-modal .form-control:focus,.standard-modal .form-select:focus{border-color:#198754;box-shadow:0 0 0 .2rem rgba(25,135,84,.12)}
-    .standard-modal .modal-footer{padding:.95rem 1.35rem;background:#fbfcfb}
     .standard-stat{height:100%;border:1px solid var(--bs-border-color);border-radius:9px;padding:1rem;background:var(--bs-body-bg)}
     .standard-stat-label{font-size:.72rem;color:var(--bs-secondary-color);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
     .standard-stat-value{font-size:1.45rem;font-weight:800;line-height:1.2;margin-top:.3rem}
@@ -27,8 +19,6 @@
 
 <?= $this->section('content') ?>
 <?php
-$errors = session()->getFlashdata('errors') ?? [];
-$editId = session()->getFlashdata('edit_standar_id') ?? old('id_standar');
 $isAdmin = \App\Libraries\Roles::has('admin');
 $today = date('Y-m-d');
 $periodLabel = function ($row) use ($today) {
@@ -52,14 +42,10 @@ $periodLabel = function ($row) use ($today) {
                     <i class="fa-solid fa-map-location-dot me-1"></i> MASTER AREA
                 </a>
                 <?php if ($isAdmin): ?>
-                    <a href="<?= esc(base_url('pendataan/master/kebutuhan-area/atur') .
-                        (($filter['area'] !== '' && ctype_digit((string) $filter['area'])) ? '?area=' . (int) $filter['area'] : ''), 'attr') ?>"
-                       class="btn btn-success btn-sm fw-bold">
-                        <i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i> ATUR KEBUTUHAN PER AREA
-                    </a>
-                    <button type="button" id="btnAddStandard" class="btn btn-outline-success btn-sm fw-bold"
-                            data-bs-toggle="modal" data-bs-target="#standardModal" <?= empty($areas) || empty($barang) ? 'disabled' : '' ?>>
-                        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i> TAMBAH SATU
+                    <button type="button" id="btnManageNeeds" class="btn btn-success btn-sm fw-bold"
+                            data-bs-toggle="modal" data-bs-target="#needsBulkModal"
+                            <?= empty($areas) || empty($barang) ? 'disabled' : '' ?>>
+                        <i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i> ATUR KEBUTUHAN
                     </button>
                 <?php endif; ?>
             </div>
@@ -74,12 +60,6 @@ $periodLabel = function ($row) use ($today) {
         <?php endif; ?>
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger shadow-sm"><?= esc(session()->getFlashdata('error')) ?></div>
-        <?php endif; ?>
-        <?php if (!empty($errors)): ?>
-            <div class="alert alert-danger shadow-sm">
-                <div class="fw-bold mb-1">Periksa kembali isian berikut:</div>
-                <ul class="mb-0 ps-3"><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach; ?></ul>
-            </div>
         <?php endif; ?>
 
         <div class="row g-3 mb-3">
@@ -219,17 +199,12 @@ $periodLabel = function ($row) use ($today) {
                                     <?php if ($isAdmin): ?>
                                         <td class="text-end">
                                             <div class="d-inline-flex gap-1">
-                                                <button type="button" class="btn btn-sm btn-outline-success btn-edit-standard"
-                                                    title="Edit Kebutuhan"
-                                                    data-id="<?= (int) $item['id_standar'] ?>"
-                                                    data-area="<?= (int) $item['id_area'] ?>"
-                                                    data-barang="<?= (int) $item['id_barang'] ?>"
-                                                    data-jumlah="<?= esc((string) $item['jumlah_standar'], 'attr') ?>"
-                                                    data-mulai="<?= esc($item['berlaku_mulai'], 'attr') ?>"
-                                                    data-sampai="<?= esc($item['berlaku_sampai'] ?? '', 'attr') ?>"
-                                                    data-keterangan="<?= esc($item['keterangan'] ?? '', 'attr') ?>"
-                                                    data-status="<?= (int) $item['status'] ?>">
-                                                    <i class="fa-solid fa-pen"></i>
+                                                <button type="button" class="btn btn-sm btn-outline-success btn-open-needs"
+                                                        title="Atur kebutuhan area" data-bs-toggle="modal" data-bs-target="#needsBulkModal"
+                                                        data-area="<?= (int) $item['id_area'] ?>"
+                                                        data-item-id="<?= (int) $item['id_standar'] ?>"
+                                                        data-start="<?= esc($item['berlaku_mulai'], 'attr') ?>">
+                                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                                                 </button>
                                                 <form method="post" action="<?= base_url('pendataan/master/kebutuhan-area/status/' . (int) $item['id_standar']) ?>"
                                                       onsubmit="return confirm('<?= (int) $item['status'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?> standar ini?')">
@@ -259,178 +234,26 @@ $periodLabel = function ($row) use ($today) {
 </div>
 
 <?php if ($isAdmin): ?>
-<div class="modal fade" id="standardModal" tabindex="-1" aria-labelledby="standardModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content standard-modal shadow">
-            <form id="standardForm" method="post" action="<?= base_url('pendataan/master/kebutuhan-area/simpan') ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" id="standardId" value="">
-                <div class="modal-header border-bottom">
-                    <h5 class="modal-title" id="standardModalTitle">
-                        <span class="modal-title-icon"><i class="fa-solid fa-clipboard-list"></i></span>
-                        <span>
-                            <span id="standardModalHeading">Tambah Kebutuhan Area</span>
-                            <small class="d-block text-secondary fw-normal mt-1" style="font-size:.75rem">Tentukan barang dan jumlah standar untuk Area terpilih</small>
-                        </span>
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardArea">Area <span class="text-danger">*</span></label>
-                            <select name="id_area" id="standardArea" class="form-select" required>
-                                <option value="">Pilih Area</option>
-                                <?php foreach ($areas as $area): ?>
-                                    <option value="<?= (int) $area['id_area'] ?>"><?= esc($area['kode_area'] . ' - ' . $area['nama_area']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardBarang">Barang <span class="text-danger">*</span></label>
-                            <select name="id_barang" id="standardBarang" class="form-select" required>
-                                <option value="">Pilih Barang</option>
-                                <?php foreach ($barang as $item): ?>
-                                    <option value="<?= (int) $item['id_barang'] ?>"><?= esc($item['kode_barang'] . ' - ' . $item['nama_barang']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardJumlah">Jumlah Standar <span class="text-danger">*</span></label>
-                            <input type="number" name="jumlah_standar" id="standardJumlah" class="form-control" min="0.01" max="999999999999.99" step="0.01" required placeholder="Contoh: 5">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardStatus">Status</label>
-                            <select name="status" id="standardStatus" class="form-select">
-                                <option value="1">Aktif</option>
-                                <option value="0">Nonaktif</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardMulai">Berlaku Mulai <span class="text-danger">*</span></label>
-                            <input type="date" name="berlaku_mulai" id="standardMulai" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="standardSampai">Berlaku Sampai</label>
-                            <input type="date" name="berlaku_sampai" id="standardSampai" class="form-control">
-                            <div class="form-text">Kosongkan jika belum ada batas akhir.</div>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" for="standardKeterangan">Keterangan</label>
-                            <textarea name="keterangan" id="standardKeterangan" class="form-control" rows="2" maxlength="5000" placeholder="Keterangan tambahan (opsional)"></textarea>
-                        </div>
-                    </div>
-                    <div class="standard-note mt-3">
-                        <i class="fa-solid fa-circle-info me-1"></i>
-                        Satu Area dapat memiliki banyak barang standar. Periode standar untuk kombinasi Area dan Barang yang sama tidak boleh bertumpuk.
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">BATAL</button>
-                    <button type="submit" class="btn btn-success fw-bold"><i class="fa-solid fa-save me-1"></i> SIMPAN</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+    <?= $this->include('pendataan/master/kebutuhan_area_modal') ?>
 <?php endif; ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
     const search = document.getElementById('searchStandard');
-    const rows = Array.from(document.querySelectorAll('#standardTableBody tr[data-search]'));
+    const rows = [...document.querySelectorAll('#standardTableBody tr[data-search]')];
     const noResult = document.getElementById('standardNoResult');
-    if (search) search.addEventListener('input', function () {
-        const term = this.value.toLowerCase().trim();
-        let visible = 0;
-        rows.forEach(row => {
-            const show = row.dataset.search.includes(term);
-            row.classList.toggle('d-none', !show);
-            if (show) visible++;
-        });
-        if (noResult) noResult.classList.toggle('d-none', term === '' || visible > 0);
-    });
-
-    const modalElement = document.getElementById('standardModal');
-    if (!modalElement) return;
-
-    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-    const form = document.getElementById('standardForm');
-    const storeUrl = <?= json_encode(base_url('pendataan/master/kebutuhan-area/simpan')) ?>;
-    const updateUrl = <?= json_encode(base_url('pendataan/master/kebutuhan-area/ubah')) ?>;
-    const fields = {
-        area: document.getElementById('standardArea'),
-        barang: document.getElementById('standardBarang'),
-        jumlah: document.getElementById('standardJumlah'),
-        mulai: document.getElementById('standardMulai'),
-        sampai: document.getElementById('standardSampai'),
-        keterangan: document.getElementById('standardKeterangan'),
-        status: document.getElementById('standardStatus')
-    };
-    function resetForm() {
-        form.reset();
-        form.action = storeUrl;
-        document.getElementById('standardId').value = '';
-        fields.mulai.value = <?= json_encode(date('Y-m-d')) ?>;
-        document.getElementById('standardModalHeading').textContent = 'Tambah Kebutuhan Area';
-    }
-    document.getElementById('btnAddStandard')?.addEventListener('click', resetForm);
-    document.querySelectorAll('.btn-edit-standard').forEach(button => button.addEventListener('click', function () {
-        resetForm();
-        const d = this.dataset;
-        fields.area.value = d.area;
-        fields.barang.value = d.barang;
-        fields.jumlah.value = d.jumlah;
-        fields.mulai.value = d.mulai;
-        fields.sampai.value = d.sampai;
-        fields.keterangan.value = d.keterangan;
-        fields.status.value = d.status;
-        form.action = updateUrl + '/' + d.id;
-        document.getElementById('standardModalHeading').textContent = 'Edit Kebutuhan Area';
-        modal.show();
-    }));
-    modalElement.addEventListener('hidden.bs.modal', resetForm);
-
-    const hasErrors = <?= json_encode(!empty($errors)) ?>;
-    const editId = <?= json_encode((int) $editId) ?>;
-    const oldValues = {
-        area: <?= json_encode((string) old('id_area', '')) ?>,
-        barang: <?= json_encode((string) old('id_barang', '')) ?>,
-        jumlah: <?= json_encode((string) old('jumlah_standar', '')) ?>,
-        mulai: <?= json_encode((string) old('berlaku_mulai', '')) ?>,
-        sampai: <?= json_encode((string) old('berlaku_sampai', '')) ?>,
-        keterangan: <?= json_encode((string) old('keterangan', '')) ?>,
-        status: <?= json_encode((string) old('status', '1')) ?>
-    };
-    if (hasErrors) {
-        resetForm();
-        if (editId) {
-            const button = document.querySelector('.btn-edit-standard[data-id="' + editId + '"]');
-            if (button) {
-                const d = button.dataset;
-                form.action = updateUrl + '/' + editId;
-                document.getElementById('standardModalHeading').textContent = 'Edit Kebutuhan Area';
-                fields.area.value = oldValues.area;
-                fields.barang.value = oldValues.barang;
-                fields.jumlah.value = oldValues.jumlah;
-                fields.mulai.value = oldValues.mulai;
-                fields.sampai.value = oldValues.sampai;
-                fields.keterangan.value = oldValues.keterangan;
-                fields.status.value = oldValues.status;
-            }
-        } else {
-            fields.area.value = oldValues.area;
-            fields.barang.value = oldValues.barang;
-            fields.jumlah.value = oldValues.jumlah;
-            fields.mulai.value = oldValues.mulai;
-            fields.sampai.value = oldValues.sampai;
-            fields.keterangan.value = oldValues.keterangan;
-            fields.status.value = oldValues.status;
+    search?.addEventListener('input', () => {
+        const term = search.value.toLowerCase().trim();
+        let count = 0;
+        for (const row of rows) {
+            const matches = row.dataset.search.includes(term);
+            row.classList.toggle('d-none', !matches);
+            if (matches) count++;
         }
-        modal.show();
-    }
+        noResult?.classList.toggle('d-none', !term || count > 0);
+    });
 });
 </script>
 <?= $this->endSection() ?>
