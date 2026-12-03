@@ -561,6 +561,7 @@ class StandarBarangAreaController extends BaseController
                 ->with('error', 'Data Kebutuhan Area tidak ditemukan.');
         }
 
+        $detailUrl = 'pendataan/master/kebutuhan-area?detail=' . (int) $item['id_area'];
         $newStatus = (int) $item['status'] === 1 ? 0 : 1;
 
         if ($newStatus === 1 && $this->hasOverlap(
@@ -570,16 +571,16 @@ class StandarBarangAreaController extends BaseController
             $item['berlaku_sampai'] ?: null,
             $id
         )) {
-            return redirect()->to('pendataan/master/kebutuhan-area')
+            return redirect()->to($detailUrl)
                 ->with('error', 'Standar tidak dapat diaktifkan karena periodenya bertumpuk dengan standar aktif lain.');
         }
 
         if (!$model->update($id, ['status' => $newStatus])) {
-            return redirect()->to('pendataan/master/kebutuhan-area')
+            return redirect()->to($detailUrl)
                 ->with('error', 'Status Kebutuhan Area gagal diperbarui.');
         }
 
-        return redirect()->to('pendataan/master/kebutuhan-area')
+        return redirect()->to($detailUrl)
             ->with('success', $newStatus === 1
                 ? 'Kebutuhan Area berhasil diaktifkan.'
                 : 'Kebutuhan Area berhasil dinonaktifkan.');
