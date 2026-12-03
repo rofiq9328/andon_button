@@ -22,96 +22,124 @@ class StandarBarangAreaController extends BaseController
     public function index()
     {
         $db = db_connect();
+        $today = date('Y-m-d');
         $areaFilter = trim((string) $this->request->getGet('area'));
-        $statusFilter = strtoupper(trim((string) $this->request->getGet('status')));
         $keyword = trim((string) $this->request->getGet('q'));
 
-        $builder = $db->table('standar_barang_area s')
-            ->select([
-                's.*',
-                'a.kode_area',
-                'a.nama_area',
-                'a.fungsi_stok',
-                'b.kode_barang',
-                'b.nama_barang',
-                'u.kode_satuan',
-                'u.nama_satuan',
-            ])
-            ->join('area a', 'a.id_area = s.id_area')
-            ->join('barang b', 'b.id_barang = s.id_barang')
-            ->join('satuan u', 'u.id_satuan = b.id_satuan');
-
-        if ($areaFilter !== '' && ctype_digit($areaFilter) && (int) $areaFilter > 0) {
-            $builder->where('s.id_area', (int) $areaFilter);
-        }
-
-        if ($statusFilter === 'AKTIF') {
-            $builder->where('s.status', 1);
-        } elseif ($statusFilter === 'NONAKTIF') {
-            $builder->where('s.status', 0);
-        }
-
-        if ($keyword !== '') {
-            $builder->groupStart()
-                ->like('a.kode_area', $keyword)
-                ->orLike('a.nama_area', $keyword)
-                ->orLike('b.kode_barang', $keyword)
-                ->orLike('b.nama_barang', $keyword)
-                ->orLike('s.keterangan', $keyword)
-                ->groupEnd();
-        }
-
-        $items = $builder
-            ->orderBy('a.nama_area', 'ASC')
-            ->orderBy('b.nama_barang', 'ASC')
-            ->orderBy('s.berlaku_mulai', 'DESC')
+        // Hanya satu baris per area di daftar utama. Jumlah kebutuhan
+        // dihitung sekali untuk semua area, bukan query di setiap baris.
+        $dateSql = $db->escape($today);
+        $counts = $db->table('standar_barang_area s')
+            ->select(
+                's.id_area, ' .
+                'COUNT(DISTINCT s.id_barang) AS jenis_terdaftar, ' .
+                'COUNT(DISTINCT CASE WHEN s.status = 1 ' .
+                'AND s.berlaku_mulai <= ' . $dateSql . ' ' .
+                'AND (s.berlaku_sampai IS NULL OR s.berlaku_sampai >= ' . $dateSql . ') ' .
+                'THEN s.id_barang ELSE NULL END) AS jenis_berlaku',
+                false
+            )
+            ->groupBy('s.id_area')
             ->get()
             ->getResultArray();
 
-        $today = date('Y-m-d');
-        $activeCount = $db->table('standar_barang_area')
-            ->where('status', 1)
-            ->countAllResults();
-        $currentCount = $db->table('standar_barang_area')
-            ->where('status', 1)
-            ->where('berlaku_mulai <=', $today)
-            ->groupStart()
-                ->where('berlaku_sampai', null)
-                ->orWhere('berlaku_sampai >=', $today)
-            ->groupEnd()
-            ->countAllResults();
+        $countsByArea = [];
+        foreach ($counts as $entry) {
+            $countsByArea[(int) $entry['id_area']] = $entry;
+        }
 
         $areas = (new AreaModel())
             ->where('status', 1)
             ->orderBy('nama_area', 'ASC')
             ->findAll();
 
-        // Katalog dipakai modal untuk memilih banyak barang sekaligus,
-        // termasuk kategori dan satuan sebagai pembeda saat mencari.
-        $barang = $db->table('barang b')
-            ->select([
-                'b.id_barang', 'b.kode_barang', 'b.nama_barang',
-                'b.id_kategori', 'b.merek', 'b.model_tipe',
-                'k.nama_kategori', 'u.kode_satuan',
-            ])
-            ->join('kategori_barang k', 'k.id_kategori = b.id_kategori', 'left')
-            ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
-            ->where('b.status', 1)
-            ->orderBy('b.nama_barang', 'ASC')
-            ->get()->getResultArray();
+        $areaRows = [];
+        $areasWithNeeds = 0;
+        foreach ($areas as $area) {
+            $areaId = (int) $area['id_area'];
+            $count = $countsByArea[$areaId] ?? [];
+            $active = (int) ($count['jenis_berlaku'] ?? 0);
+            if ($active > 0) {
+                $areasWithNeeds++;
+            }
+
+            if ($areaFilter !== '' && ctype_digit($areaFilter) && (int) $areaFilter !== $areaId) {
+                continue;
+            }
+            if ($keyword !== '' && stripos($area['nama_area'] . ' ' . $area['kode_area'], $keyword) === false) {
+                continue;
+            }
+
+            $area['jenis_berlaku'] = $active;
+            $area['jenis_terdaftar'] = (int) ($count['jenis_terdaftar'] ?? 0);
+            $areaRows[] = $area;
+        }
+
+        // Katalog ini hanya dipakai Admin di modal tambah/ubah.
+        $barang = Roles::has('admin')
+            ? $db->table('barang b')
+                ->select([
+                    'b.id_barang', 'b.kode_barang', 'b.nama_barang',
+                    'b.id_kategori', 'b.merek', 'b.model_tipe',
+                    'k.nama_kategori', 'u.kode_satuan',
+                ])
+                ->join('kategori_barang k', 'k.id_kategori = b.id_kategori', 'left')
+                ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
+                ->where('b.status', 1)
+                ->orderBy('b.nama_barang', 'ASC')
+                ->get()->getResultArray()
+            : [];
 
         return view('pendataan/master/kebutuhan_area', [
-            'title'        => 'Kebutuhan Area',
-            'items'        => $items,
-            'areas'        => $areas,
-            'barang'       => $barang,
-            'activeCount'  => $activeCount,
-            'currentCount' => $currentCount,
-            'filter'       => [
-                'area'   => $areaFilter,
-                'status' => $statusFilter,
-                'q'      => $keyword,
+            'title'         => 'Kebutuhan Area',
+            'areaRows'      => $areaRows,
+            'areas'         => $areas,
+            'barang'        => $barang,
+            'areasWithNeeds'=> $areasWithNeeds,
+            'filter'        => [
+                'area' => $areaFilter,
+                'q'    => $keyword,
             ],
+        ]);
+    }
+
+    /**
+     * Rincian satu area, termasuk standar berakhir/nonaktif untuk histori.
+     * Seluruh role Pendataan yang dapat melihat daftar boleh membacanya.
+     */
+    public function areaDetails(int $id)
+    {
+        $area = (new AreaModel())->where('status', 1)->find($id);
+        if (!$area) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'ok' => false,
+                'message' => 'Area tidak ditemukan atau sudah nonaktif.',
+            ]);
+        }
+
+        $items = db_connect()->table('standar_barang_area s')
+            ->select([
+                's.id_standar', 's.id_area', 's.id_barang',
+                's.jumlah_standar', 's.berlaku_mulai', 's.berlaku_sampai',
+                's.status', 's.keterangan',
+                'b.kode_barang', 'b.nama_barang', 'u.kode_satuan',
+            ])
+            ->join('barang b', 'b.id_barang = s.id_barang')
+            ->join('satuan u', 'u.id_satuan = b.id_satuan', 'left')
+            ->where('s.id_area', $id)
+            ->orderBy('b.nama_barang', 'ASC')
+            ->orderBy('s.berlaku_mulai', 'DESC')
+            ->get()->getResultArray();
+
+        return $this->response->setJSON([
+            'ok'    => true,
+            'today' => date('Y-m-d'),
+            'area'  => [
+                'id_area'   => (int) $area['id_area'],
+                'kode_area' => $area['kode_area'],
+                'nama_area' => $area['nama_area'],
+            ],
+            'items' => $items,
         ]);
     }
 
