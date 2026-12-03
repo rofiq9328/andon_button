@@ -117,6 +117,8 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
 
         // Kebutuhan Area: seluruh role Pendataan dapat melihat, hanya Admin yang mengubah.
         $routes->get('master/kebutuhan-area', 'Pendataan\StandarBarangAreaController::index', $rolesPendataan);
+        $routes->get('master/kebutuhan-area/atur', 'Pendataan\StandarBarangAreaController::manageArea', ['filter' => 'role:admin']);
+        $routes->post('master/kebutuhan-area/simpan-banyak', 'Pendataan\StandarBarangAreaController::saveAreaBulk', ['filter' => 'role:admin']);
         $routes->post('master/kebutuhan-area/simpan', 'Pendataan\StandarBarangAreaController::store', ['filter' => 'role:admin']);
         $routes->post('master/kebutuhan-area/ubah/(:num)', 'Pendataan\StandarBarangAreaController::update/$1', ['filter' => 'role:admin']);
         $routes->post('master/kebutuhan-area/status/(:num)', 'Pendataan\StandarBarangAreaController::toggleStatus/$1', ['filter' => 'role:admin']);
