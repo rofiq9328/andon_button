@@ -1,3 +1,7 @@
+<?php
+// Partial include berjalan dalam scope sendiri, bukan scope lokal view induk.
+$isAdmin = \App\Libraries\Roles::has('admin');
+?>
 <style>
   /* Detail informatif, bukan tabel utama yang penuh baris barang. */
   .area-detail-modal .modal-content{border:0;border-radius:11px;overflow:hidden}
