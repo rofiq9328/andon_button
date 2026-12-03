@@ -52,9 +52,14 @@ $periodLabel = function ($row) use ($today) {
                     <i class="fa-solid fa-map-location-dot me-1"></i> MASTER AREA
                 </a>
                 <?php if ($isAdmin): ?>
-                    <button type="button" id="btnAddStandard" class="btn btn-success btn-sm fw-bold shadow-sm"
+                    <a href="<?= esc(base_url('pendataan/master/kebutuhan-area/atur') .
+                        (($filter['area'] !== '' && ctype_digit((string) $filter['area'])) ? '?area=' . (int) $filter['area'] : ''), 'attr') ?>"
+                       class="btn btn-success btn-sm fw-bold">
+                        <i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i> ATUR KEBUTUHAN PER AREA
+                    </a>
+                    <button type="button" id="btnAddStandard" class="btn btn-outline-success btn-sm fw-bold"
                             data-bs-toggle="modal" data-bs-target="#standardModal" <?= empty($areas) || empty($barang) ? 'disabled' : '' ?>>
-                        <i class="fa-solid fa-plus me-1"></i> TAMBAH KEBUTUHAN
+                        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i> TAMBAH SATU
                     </button>
                 <?php endif; ?>
             </div>
