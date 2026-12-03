@@ -121,6 +121,31 @@ class StandarBarangAreaController extends BaseController
      * Riwayat standar lama tetap tersedia di halaman daftar.
      */
     /**
+     * Tautan dari versi lama diarahkan ke daftar dengan modal terbuka.
+     * Riwayat browser atau bookmark /atur tetap dapat digunakan.
+     */
+    public function legacyAreaEditor()
+    {
+        if ($response = $this->adminOnly()) {
+            return $response;
+        }
+
+        $params = ['modal' => 1];
+        $area = trim((string) $this->request->getGet('area'));
+        $date = trim((string) $this->request->getGet('mulai'));
+        if (ctype_digit($area) && (int) $area > 0) {
+            $params['area'] = (int) $area;
+        }
+        if ($this->isValidDate($date) && $date >= date('Y-m-d')) {
+            $params['mulai'] = $date;
+        }
+
+        return redirect()->to(
+            base_url('pendataan/master/kebutuhan-area') . '?' . http_build_query($params)
+        );
+    }
+
+    /**
      * Berikan daftar kebutuhan yang berlaku untuk modal sesuai area + tanggal.
      * Tidak mengubah data dan hanya bisa dipanggil Admin.
      */
