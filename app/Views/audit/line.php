@@ -25,7 +25,7 @@
     .audit-status-filter { width:157px; }
     .audit-group-filter { width:178px; }
     .audit-filter-count { margin-left:auto; color:var(--bs-secondary-color); font-size:.74rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .audit-wrap { max-height:68vh; overflow:auto; overscroll-behavior:contain; }
+    .audit-wrap { max-height:68vh; width:100%; max-width:100%; overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
     .audit-table { width:max-content; min-width:100%; margin:0; border-collapse:separate; border-spacing:0; table-layout:auto; font-size:.75rem; }
     .audit-table thead th { text-align:center; vertical-align:middle; font-weight:700; border-right:1px solid var(--bs-border-color); border-bottom:1px solid var(--bs-border-color); color:var(--bs-body-color); white-space:nowrap; }
     .audit-table thead tr:first-child th { position:sticky; top:0; z-index:5; height:36px; padding:.42rem .5rem; background:var(--bs-tertiary-bg); font-size:.72rem; text-transform:uppercase; letter-spacing:.02em; }
@@ -60,57 +60,70 @@
     .audit-table.audit-group-focus .audit-toggle { max-width:250px; }
     .audit-filter-empty { padding:1rem; color:var(--bs-secondary-color); text-align:center; font-size:.82rem; }
     .audit-card > .card-footer { padding:.55rem 1rem; font-size:.73rem; color:var(--bs-secondary-color); border-top:1px solid var(--bs-border-color); background:var(--bs-body-bg); }
-    /* Tampilan kartu khusus layar HP; tabel desktop tetap dipakai autosave. */
-    .audit-mobile { display:none; }
+    @media (min-width:1200px) { .audit-wrap { max-height:calc(100vh - 302px); min-height:280px; } .app-content-header { padding-top:.45rem; padding-bottom:.25rem; } }
+    /* Bentuk tabel tetap sama dengan desktop. Di HP, hanya area tabel
+       yang digeser ke samping, bukan seluruh halaman. */
+    .audit-mobile-scroll-hint { display:none; }
     @media (max-width:767.98px) {
-        .app-content-header .container-fluid, .app-content .container-fluid { min-width:0; }
+        .app-main, .app-content-header .container-fluid, .app-content .container-fluid,
+        .audit-card, .audit-card .card-body, .audit-panel-head { min-width:0; max-width:100%; }
+        .app-content-header .row { min-width:0; }
+        .app-content-header h1 { overflow-wrap:anywhere; }
+        .audit-panel-head { padding:.75rem; }
+        .audit-panel-top { gap:.55rem; min-width:0; }
+        .audit-progress-count { font-size:1.22rem; }
         .audit-panel-top .audit-progress-meter { order:3; flex:0 0 100%; min-width:0; }
         .audit-save-indicator { margin-left:auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-        .audit-panel-filters .audit-unit-search { flex:0 0 100%; min-width:0; }
-        .audit-panel-filters .audit-status-filter, .audit-panel-filters .audit-group-filter { flex:1 1 calc(50% - .35rem); min-width:0; }
-        .audit-panel-filters .audit-filter-count { width:100%; }
-        .audit-wrap, .audit-filter-empty { display:none !important; }
-        .audit-mobile { display:block; padding:.75rem; min-width:0; }
-        .audit-mobile-nav { display:flex; justify-content:space-between; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:.85rem; }
-        .audit-mobile-unit-title { font-size:1.15rem; font-weight:750; line-height:1.3; }
-        .audit-mobile-sub { font-size:.74rem; color:var(--bs-secondary-color); }
-        .audit-mobile-pager { display:flex; align-items:center; gap:.4rem; }
-        .audit-mobile-pager .btn { min-height:44px; font-size:.8rem; font-weight:650; }
-        .audit-mobile-group-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.7rem .8rem; background:var(--bs-tertiary-bg); border:1px solid var(--bs-border-color); border-radius:8px 8px 0 0; font-size:.84rem; font-weight:700; }
-        .audit-mobile-field-list { border:1px solid var(--bs-border-color); border-top:0; border-radius:0 0 8px 8px; overflow:hidden; }
-        .audit-mobile-field { padding:.8rem; background:var(--bs-body-bg); }
-        .audit-mobile-field + .audit-mobile-field { border-top:1px solid var(--bs-border-color); }
-        .audit-mobile-field-title { font-size:.86rem; font-weight:700; color:var(--bs-body-color); margin-bottom:.55rem; }
-        .audit-mobile-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
-        .audit-mobile-options.is-optional { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        .audit-mobile-option { width:100%; min-width:0; min-height:44px; padding:.5rem .3rem; border:1px solid var(--bs-border-color); border-radius:7px; background:var(--bs-body-bg); color:var(--bs-secondary-color); font-size:.79rem; line-height:1.15; font-weight:700; overflow-wrap:anywhere; touch-action:manipulation; }
-        .audit-mobile-option:focus-visible { outline:2px solid var(--bs-success); outline-offset:2px; }
-        .audit-mobile-option.is-selected[data-tone="ok"] { background:var(--bs-success-bg-subtle); border-color:var(--bs-success); color:var(--bs-success-text-emphasis); }
-        .audit-mobile-option.is-selected[data-tone="bad"] { background:var(--bs-danger-bg-subtle); border-color:var(--bs-danger); color:var(--bs-danger-text-emphasis); }
-        .audit-mobile-option.is-selected[data-tone="clear"] { background:var(--bs-tertiary-bg); border-color:var(--bs-secondary-color); color:var(--bs-body-color); }
-        .audit-mobile-option:disabled { cursor:default; opacity:.85; }
-        .audit-mobile-help { color:var(--bs-secondary-color); font-size:.73rem; line-height:1.4; padding:.75rem .15rem 0; }
-        .audit-mobile-empty { text-align:center; padding:1.5rem .5rem; color:var(--bs-secondary-color); font-size:.84rem; }
+        .audit-retry { min-height:36px; }
+        .audit-panel-filters {
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:.55rem; align-items:center;
+        }
+        .audit-panel-filters .audit-unit-search { width:100%; min-width:0; grid-column:1 / -1; }
+        .audit-panel-filters .audit-unit-search .form-control { min-width:0; }
+        .audit-panel-filters .audit-status-filter,
+        .audit-panel-filters .audit-group-filter {
+            width:100%; min-width:0; max-width:100%; font-size:1rem;
+        }
+        .audit-panel-filters .audit-filter-count {
+            grid-column:1 / -1; margin-left:0; width:100%; white-space:normal;
+        }
+        .audit-mobile-scroll-hint {
+            display:block; padding:.5rem .75rem;
+            border-bottom:1px solid var(--bs-border-color);
+            color:var(--bs-secondary-color); font-size:.75rem;
+            background:var(--bs-tertiary-bg);
+        }
+        .audit-wrap {
+            display:block; width:100%; max-width:100%; max-height:65vh;
+            max-height:65dvh; overflow-x:auto; overflow-y:auto;
+            overscroll-behavior-x:contain; overscroll-behavior-y:auto;
+            -webkit-overflow-scrolling:touch;
+        }
+        .audit-table { width:max-content; min-width:100%; table-layout:auto; }
+        .audit-table .sticky-col {
+            position:sticky; left:0; z-index:3;
+            width:68px; min-width:68px; max-width:68px;
+            background:var(--bs-body-bg) !important;
+            box-shadow:2px 0 4px rgba(0,0,0,.08);
+        }
+        .audit-table thead th.sticky-col { z-index:8; }
+        .audit-table .audit-column-header, .audit-table td[data-field] {
+            min-width:112px; 
+        }
+        .audit-table.audit-group-focus {
+            width:max-content; min-width:100%; table-layout:auto;
+        }
+        .audit-table.audit-group-focus .audit-column-header,
+        .audit-table.audit-group-focus td[data-field] { min-width:112px; }
+        .audit-column-actions .btn { min-height:32px; font-size:.69rem; }
+        .audit-toggle { min-height:42px; font-size:.74rem; }
+        .audit-filter-empty { padding:.8rem; }
     }
-    @media (max-width:380px) {
-        .audit-mobile-nav { align-items:stretch; }
-        .audit-mobile-pager { width:100%; }
-        .audit-mobile-pager .btn { flex:1 1 0; }
-        .audit-mobile-option { font-size:.74rem; }
-    }
-    @media (min-width:1200px) { .audit-wrap { max-height:calc(100vh - 302px); min-height:280px; } .app-content-header { padding-top:.45rem; padding-bottom:.25rem; } }
-    @media (max-width:767.98px) {
-        .audit-panel-head { padding:.75rem; }
-        .audit-panel-top { gap:.55rem; }
-        .audit-progress-count { font-size:1.22rem; }
-        .audit-save-indicator { margin-left:0; }
-        .audit-unit-search { width:100%; }
-        .audit-status-filter, .audit-group-filter { flex:1 1 140px; width:auto; }
-        .audit-filter-count { margin-left:0; width:100%; }
-        .audit-wrap { max-height:65vh; }
-        .audit-table .sticky-col { width:63px; min-width:63px; }
-        .audit-table .audit-column-header, .audit-table td[data-field] { min-width:106px; }
-        .audit-toggle { min-height:35px; font-size:.7rem; }
+    @media (max-width:375px) {
+        .audit-panel-filters .audit-status-filter,
+        .audit-panel-filters .audit-group-filter { font-size:.9rem; }
+        .audit-table .sticky-col { width:62px; min-width:62px; max-width:62px; }
     }
 </style>
 <?= $this->endSection() ?>
@@ -305,37 +318,8 @@ unset($auditUnit);
                 </div>
             </div>
             <div class="card-body p-0">
-                <!-- Form HP satu unit dan satu kelompok; data dan autosave tetap memakai tabel utama. -->
-                <div class="audit-mobile" id="audit-mobile-view">
-                    <div id="audit-mobile-empty" class="audit-mobile-empty d-none">Tidak ada unit yang cocok dengan filter.</div>
-                    <div id="audit-mobile-card" class="d-none">
-                        <div class="audit-mobile-nav">
-                            <div>
-                                <div class="audit-mobile-sub">UNIT PEMERIKSAAN</div>
-                                <div class="audit-mobile-unit-title">Unit <span id="audit-mobile-number">-</span></div>
-                                <div class="audit-mobile-sub" id="audit-mobile-position">-</div>
-                            </div>
-                            <div class="audit-mobile-pager" aria-label="Navigasi unit audit">
-                                <button id="audit-mobile-prev" type="button" class="btn btn-outline-secondary btn-sm">
-                                    <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>Sebelumnya
-                                </button>
-                                <button id="audit-mobile-next" type="button" class="btn btn-outline-success btn-sm">
-                                    Berikutnya<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="audit-mobile-group-head">
-                            <span id="audit-mobile-group-title">Pemeriksaan</span>
-                            <span id="audit-mobile-group-count" class="audit-mobile-sub"></span>
-                        </div>
-                        <div id="audit-mobile-fields" class="audit-mobile-field-list"></div>
-                        <div class="audit-mobile-help">
-                            Pilih hasil pemeriksaan. Nilai yang berwarna adalah pilihan saat ini.
-                            Perubahan akan disimpan otomatis.
-                        </div>
-                    </div>
-                </div>
-                <div class="table-responsive audit-wrap">
+                <div class="audit-mobile-scroll-hint">Geser tabel ke kanan atau kiri untuk melihat kolom lainnya.</div>
+                <div class="table-responsive audit-wrap" tabindex="0" role="region" aria-label="Tabel pemeriksaan Audit Andon">
                     <table class="table table-sm align-middle mb-0 audit-table">
                         <thead>
                             <tr>
@@ -350,7 +334,7 @@ unset($auditUnit);
                             </tr>
                             <tr>
                                 <?php foreach ($flat as $key => $def): ?>
-                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>" data-audit-group="<?= esc($def['group']) ?>" data-field="<?= esc($key) ?>">
+                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>" data-audit-group="<?= esc($def['group']) ?>">
                                         <div class="audit-column-title"><?= esc($def['label']) ?></div>
                                         <?php if ($editable && !in_array($key, ['perbaikan_rusak', 'ganti_baterai'], true)): ?>
                                             <div class="audit-column-actions">
@@ -469,26 +453,6 @@ unset($auditUnit);
     const visibleCountEl = document.getElementById('audit-filter-count');
     const emptyFilterEl = document.getElementById('audit-filter-empty');
     const auditTable = document.querySelector('.audit-table');
-    const mobileRoot = document.getElementById('audit-mobile-view');
-    const mobileCard = document.getElementById('audit-mobile-card');
-    const mobileEmpty = document.getElementById('audit-mobile-empty');
-    const mobileFields = document.getElementById('audit-mobile-fields');
-    const mobilePrev = document.getElementById('audit-mobile-prev');
-    const mobileNext = document.getElementById('audit-mobile-next');
-    const mobileNumber = document.getElementById('audit-mobile-number');
-    const mobilePosition = document.getElementById('audit-mobile-position');
-    const mobileGroupTitle = document.getElementById('audit-mobile-group-title');
-    const mobileGroupCount = document.getElementById('audit-mobile-group-count');
-    const mobileMedia = window.matchMedia('(max-width: 767.98px)');
-    const mobileMeta = auditTable ? Array.from(auditTable.querySelectorAll('th.audit-column-header[data-field]')).map(function (th) {
-        return {
-            key: th.dataset.field,
-            group: th.dataset.auditGroup,
-            label: (th.querySelector('.audit-column-title')?.textContent || th.dataset.field).trim()
-        };
-    }) : [];
-    const hashUnit = window.location.hash.match(/^#unit-(\d+)$/);
-    let mobileUnitId = hashUnit ? hashUnit[1] : null;
     let completedCount = <?= (int) $completedUnits ?>;
     const PILL = { idle: 'is-idle', saving: 'is-saving', saved: 'is-saved', error: 'is-error' };
     const ICON = {
@@ -547,97 +511,6 @@ unset($auditUnit);
         if (progressMeter) progressMeter.setAttribute('aria-valuenow', String(completedCount));
     }
 
-    // Sumber data tetap tombol di tabel desktop; klik melalui tombol sumber
-    // agar perhitungan progres dan penyimpanan sama di HP dan komputer.
-    function mobileRows() {
-        return rows.filter(function (tr) { return !tr.hidden; });
-    }
-
-    function moveMobile(step) {
-        const visible = mobileRows();
-        const index = visible.findIndex(function (tr) { return tr.dataset.unit === mobileUnitId; });
-        const next = visible[index + step];
-        if (!next) return;
-        mobileUnitId = next.dataset.unit;
-        renderMobile();
-    }
-
-    function renderMobile() {
-        if (!mobileRoot || !mobileMedia.matches) return;
-        const visible = mobileRows();
-        mobileEmpty.classList.toggle('d-none', visible.length > 0);
-        mobileCard.classList.toggle('d-none', visible.length === 0);
-        if (!visible.length) return;
-
-        let index = visible.findIndex(function (tr) { return tr.dataset.unit === mobileUnitId; });
-        if (index < 0) index = 0;
-        const tr = visible[index];
-        mobileUnitId = tr.dataset.unit;
-        mobileNumber.textContent = tr.dataset.unitNumber || '-';
-        mobilePosition.textContent = (index + 1) + ' dari ' + visible.length + ' unit ditampilkan';
-        mobilePrev.disabled = index === 0;
-        mobileNext.disabled = index === visible.length - 1;
-
-        const group = groupFilter ? groupFilter.value : '';
-        mobileGroupTitle.textContent = group || 'Semua pemeriksaan';
-        const fields = mobileMeta.filter(function (field) { return !group || field.group === group; });
-        mobileGroupCount.textContent = fields.length + ' pemeriksaan';
-        mobileFields.replaceChildren();
-
-        // Setiap kartu hanya membuat tombol untuk satu unit saat ini.
-        fields.forEach(function (field) {
-            const source = Array.from(tr.querySelectorAll('button.audit-toggle')).find(function (btn) {
-                return btn.dataset.field === field.key;
-            });
-            if (!source) return;
-
-            const optional = source.dataset.optional === '1';
-            const current = source.dataset.value || '';
-            const goodValue = source.dataset.goodValue || '';
-            const badValue = source.dataset.badValue || '';
-            const card = document.createElement('div');
-            card.className = 'audit-mobile-field';
-            const label = document.createElement('div');
-            label.className = 'audit-mobile-field-title';
-            label.textContent = group ? field.label : field.group + ' · ' + field.label;
-            card.appendChild(label);
-
-            const choices = optional
-                ? [{value: goodValue, label: goodValue || 'YES', tone: 'bad'},
-                   {value: '', label: 'Kosong', tone: 'clear'}]
-                : [{value: goodValue, label: goodValue, tone: 'ok'},
-                   {value: badValue, label: badValue, tone: 'bad'},
-                   {value: '', label: 'Kosong', tone: 'clear'}];
-            const optionRow = document.createElement('div');
-            optionRow.className = 'audit-mobile-options' + (optional ? ' is-optional' : '');
-
-            choices.forEach(function (choice) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'audit-mobile-option' + (current === choice.value ? ' is-selected' : '');
-                button.dataset.tone = choice.tone;
-                button.textContent = choice.label;
-                button.disabled = !CFG.editable;
-                button.setAttribute('aria-pressed', current === choice.value ? 'true' : 'false');
-                button.setAttribute('aria-label', field.label + ': ' + choice.label);
-                button.addEventListener('click', function () {
-                    // Nilai diatur lewat tombol asli. Maksimal 3 perpindahan
-                    // pada siklus kosong -> baik -> buruk -> kosong.
-                    for (let attempt = 0; attempt < 3 && (source.dataset.value || '') !== choice.value; attempt++) {
-                        source.click();
-                    }
-                    renderMobile();
-                });
-                optionRow.appendChild(button);
-            });
-            card.appendChild(optionRow);
-            mobileFields.appendChild(card);
-        });
-    }
-
-    if (mobilePrev) mobilePrev.addEventListener('click', function () { moveMobile(-1); });
-    if (mobileNext) mobileNext.addEventListener('click', function () { moveMobile(1); });
-
     function applyRowFilter() {
         const needle = unitSearch ? unitSearch.value.trim().toLowerCase() : '';
         const mode = progressFilter ? progressFilter.value : 'all';
@@ -651,7 +524,6 @@ unset($auditUnit);
         });
         if (visibleCountEl) visibleCountEl.textContent = visible + ' dari ' + rows.length + ' unit ditampilkan';
         if (emptyFilterEl) emptyFilterEl.classList.toggle('d-none', visible !== 0);
-        renderMobile();
     }
 
     function applyGroupFilter() {
@@ -661,7 +533,6 @@ unset($auditUnit);
         auditTable.querySelectorAll('[data-audit-group]').forEach(function (cell) {
             cell.hidden = group !== '' && cell.dataset.auditGroup !== group;
         });
-        renderMobile();
     }
 
     function setRowState(tr, filled, badCount) {
@@ -676,7 +547,6 @@ unset($auditUnit);
             updateProgress();
             if (progressFilter && progressFilter.value !== 'all') applyRowFilter();
         }
-        renderMobile();
     }
 
     // Progres awal dan kelas sel sudah dihitung server; tak perlu
@@ -684,19 +554,6 @@ unset($auditUnit);
     if (unitSearch) unitSearch.addEventListener('input', applyRowFilter);
     if (progressFilter) progressFilter.addEventListener('change', applyRowFilter);
     if (groupFilter) groupFilter.addEventListener('change', applyGroupFilter);
-    // Pada HP tampilkan satu kelompok lebih dulu agar tidak terlalu panjang.
-    if (mobileMedia.matches && groupFilter && !groupFilter.value) {
-        groupFilter.value = 'Remote';
-        applyGroupFilter();
-    }
-    mobileMedia.addEventListener('change', function () {
-        if (mobileMedia.matches && groupFilter && !groupFilter.value) {
-            groupFilter.value = 'Remote';
-            applyGroupFilter();
-        }
-        renderMobile();
-    });
-    renderMobile();
 
     function scheduleFlush(delay) {
         if (saving || pendingChanges.size === 0 || retryBlocked) return;
