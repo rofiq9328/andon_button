@@ -469,6 +469,26 @@ unset($auditUnit);
     const visibleCountEl = document.getElementById('audit-filter-count');
     const emptyFilterEl = document.getElementById('audit-filter-empty');
     const auditTable = document.querySelector('.audit-table');
+    const mobileRoot = document.getElementById('audit-mobile-view');
+    const mobileCard = document.getElementById('audit-mobile-card');
+    const mobileEmpty = document.getElementById('audit-mobile-empty');
+    const mobileFields = document.getElementById('audit-mobile-fields');
+    const mobilePrev = document.getElementById('audit-mobile-prev');
+    const mobileNext = document.getElementById('audit-mobile-next');
+    const mobileNumber = document.getElementById('audit-mobile-number');
+    const mobilePosition = document.getElementById('audit-mobile-position');
+    const mobileGroupTitle = document.getElementById('audit-mobile-group-title');
+    const mobileGroupCount = document.getElementById('audit-mobile-group-count');
+    const mobileMedia = window.matchMedia('(max-width: 767.98px)');
+    const mobileMeta = auditTable ? Array.from(auditTable.querySelectorAll('th.audit-column-header[data-field]')).map(function (th) {
+        return {
+            key: th.dataset.field,
+            group: th.dataset.auditGroup,
+            label: (th.querySelector('.audit-column-title')?.textContent || th.dataset.field).trim()
+        };
+    }) : [];
+    const hashUnit = window.location.hash.match(/^#unit-(\d+)$/);
+    let mobileUnitId = hashUnit ? hashUnit[1] : null;
     let completedCount = <?= (int) $completedUnits ?>;
     const PILL = { idle: 'is-idle', saving: 'is-saving', saved: 'is-saved', error: 'is-error' };
     const ICON = {
@@ -527,6 +547,97 @@ unset($auditUnit);
         if (progressMeter) progressMeter.setAttribute('aria-valuenow', String(completedCount));
     }
 
+    // Sumber data tetap tombol di tabel desktop; klik melalui tombol sumber
+    // agar perhitungan progres dan penyimpanan sama di HP dan komputer.
+    function mobileRows() {
+        return rows.filter(function (tr) { return !tr.hidden; });
+    }
+
+    function moveMobile(step) {
+        const visible = mobileRows();
+        const index = visible.findIndex(function (tr) { return tr.dataset.unit === mobileUnitId; });
+        const next = visible[index + step];
+        if (!next) return;
+        mobileUnitId = next.dataset.unit;
+        renderMobile();
+    }
+
+    function renderMobile() {
+        if (!mobileRoot || !mobileMedia.matches) return;
+        const visible = mobileRows();
+        mobileEmpty.classList.toggle('d-none', visible.length > 0);
+        mobileCard.classList.toggle('d-none', visible.length === 0);
+        if (!visible.length) return;
+
+        let index = visible.findIndex(function (tr) { return tr.dataset.unit === mobileUnitId; });
+        if (index < 0) index = 0;
+        const tr = visible[index];
+        mobileUnitId = tr.dataset.unit;
+        mobileNumber.textContent = tr.dataset.unitNumber || '-';
+        mobilePosition.textContent = (index + 1) + ' dari ' + visible.length + ' unit ditampilkan';
+        mobilePrev.disabled = index === 0;
+        mobileNext.disabled = index === visible.length - 1;
+
+        const group = groupFilter ? groupFilter.value : '';
+        mobileGroupTitle.textContent = group || 'Semua pemeriksaan';
+        const fields = mobileMeta.filter(function (field) { return !group || field.group === group; });
+        mobileGroupCount.textContent = fields.length + ' pemeriksaan';
+        mobileFields.replaceChildren();
+
+        // Setiap kartu hanya membuat tombol untuk satu unit saat ini.
+        fields.forEach(function (field) {
+            const source = Array.from(tr.querySelectorAll('button.audit-toggle')).find(function (btn) {
+                return btn.dataset.field === field.key;
+            });
+            if (!source) return;
+
+            const optional = source.dataset.optional === '1';
+            const current = source.dataset.value || '';
+            const goodValue = source.dataset.goodValue || '';
+            const badValue = source.dataset.badValue || '';
+            const card = document.createElement('div');
+            card.className = 'audit-mobile-field';
+            const label = document.createElement('div');
+            label.className = 'audit-mobile-field-title';
+            label.textContent = group ? field.label : field.group + ' · ' + field.label;
+            card.appendChild(label);
+
+            const choices = optional
+                ? [{value: goodValue, label: goodValue || 'YES', tone: 'bad'},
+                   {value: '', label: 'Kosong', tone: 'clear'}]
+                : [{value: goodValue, label: goodValue, tone: 'ok'},
+                   {value: badValue, label: badValue, tone: 'bad'},
+                   {value: '', label: 'Kosong', tone: 'clear'}];
+            const optionRow = document.createElement('div');
+            optionRow.className = 'audit-mobile-options' + (optional ? ' is-optional' : '');
+
+            choices.forEach(function (choice) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'audit-mobile-option' + (current === choice.value ? ' is-selected' : '');
+                button.dataset.tone = choice.tone;
+                button.textContent = choice.label;
+                button.disabled = !CFG.editable;
+                button.setAttribute('aria-pressed', current === choice.value ? 'true' : 'false');
+                button.setAttribute('aria-label', field.label + ': ' + choice.label);
+                button.addEventListener('click', function () {
+                    // Nilai diatur lewat tombol asli. Maksimal 3 perpindahan
+                    // pada siklus kosong -> baik -> buruk -> kosong.
+                    for (let attempt = 0; attempt < 3 && (source.dataset.value || '') !== choice.value; attempt++) {
+                        source.click();
+                    }
+                    renderMobile();
+                });
+                optionRow.appendChild(button);
+            });
+            card.appendChild(optionRow);
+            mobileFields.appendChild(card);
+        });
+    }
+
+    if (mobilePrev) mobilePrev.addEventListener('click', function () { moveMobile(-1); });
+    if (mobileNext) mobileNext.addEventListener('click', function () { moveMobile(1); });
+
     function applyRowFilter() {
         const needle = unitSearch ? unitSearch.value.trim().toLowerCase() : '';
         const mode = progressFilter ? progressFilter.value : 'all';
@@ -540,6 +651,7 @@ unset($auditUnit);
         });
         if (visibleCountEl) visibleCountEl.textContent = visible + ' dari ' + rows.length + ' unit ditampilkan';
         if (emptyFilterEl) emptyFilterEl.classList.toggle('d-none', visible !== 0);
+        renderMobile();
     }
 
     function applyGroupFilter() {
@@ -549,6 +661,7 @@ unset($auditUnit);
         auditTable.querySelectorAll('[data-audit-group]').forEach(function (cell) {
             cell.hidden = group !== '' && cell.dataset.auditGroup !== group;
         });
+        renderMobile();
     }
 
     function setRowState(tr, filled, badCount) {
@@ -563,6 +676,7 @@ unset($auditUnit);
             updateProgress();
             if (progressFilter && progressFilter.value !== 'all') applyRowFilter();
         }
+        renderMobile();
     }
 
     // Progres awal dan kelas sel sudah dihitung server; tak perlu
@@ -570,6 +684,19 @@ unset($auditUnit);
     if (unitSearch) unitSearch.addEventListener('input', applyRowFilter);
     if (progressFilter) progressFilter.addEventListener('change', applyRowFilter);
     if (groupFilter) groupFilter.addEventListener('change', applyGroupFilter);
+    // Pada HP tampilkan satu kelompok lebih dulu agar tidak terlalu panjang.
+    if (mobileMedia.matches && groupFilter && !groupFilter.value) {
+        groupFilter.value = 'Remote';
+        applyGroupFilter();
+    }
+    mobileMedia.addEventListener('change', function () {
+        if (mobileMedia.matches && groupFilter && !groupFilter.value) {
+            groupFilter.value = 'Remote';
+            applyGroupFilter();
+        }
+        renderMobile();
+    });
+    renderMobile();
 
     function scheduleFlush(delay) {
         if (saving || pendingChanges.size === 0 || retryBlocked) return;
