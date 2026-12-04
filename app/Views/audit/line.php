@@ -161,12 +161,12 @@ $groups = [
 ];
 
 $groupIcons = [
-    'Remote'    => 'fa-satellite-dish',
-    'Material'  => 'fa-boxes-stacked',
-    'Mekanik'   => 'fa-gears',
-    'QC/QA'     => 'fa-magnifying-glass-chart',
-    'SPV'       => 'fa-user-tie',
-    'Perbaikan' => 'fa-screwdriver-wrench',
+    'Remote'    => '',
+    'Material'  => '',
+    'Mekanik'   => '',
+    'QC/QA'     => '',
+    'SPV'       => '',
+    'Perbaikan' => '',
 ];
 
 $groupHeaderClasses = [
@@ -288,8 +288,8 @@ unset($auditUnit);
                              style="width: <?= $lineTotal > 0 ? (int) round($completedUnits / $lineTotal * 100) : 0 ?>%"></div>
                     </div>
                     <div id="save-status" class="audit-save-indicator is-idle" role="status" aria-live="polite">
-                        <i class="fa-solid <?= $editable ? 'fa-cloud-arrow-up' : 'fa-lock' ?> me-1" aria-hidden="true"></i>
-                        <span><?= $editable ? 'Autosave aktif' : 'Mode lihat' ?></span>
+                        <i class="fa-solid <?= $editable ? '' : 'fa-lock' ?> me-1" aria-hidden="true"></i>
+                        <span><?= $editable ? '' : 'Mode lihat' ?></span>
                     </div>
                     <?php if ($editable): ?>
                         <button type="button" id="audit-retry-save" class="btn btn-outline-danger btn-sm audit-retry" hidden>Coba simpan lagi</button>
@@ -413,9 +413,7 @@ unset($auditUnit);
             </div>
             <?php if ($editable): ?>
                 <div class="card-footer small text-secondary d-flex justify-content-between flex-wrap gap-2">
-                    <span><i class="fa-solid fa-cloud-arrow-up me-1"></i> Perubahan tersimpan otomatis.</span>
-                    <span>Pilih kelompok kolom untuk memudahkan pengisian.</span>
-                    <span>Rusak dan Ganti Baterai bersifat opsional.</span>
+                    
                 </div>
             <?php endif; ?>
         </div>
@@ -618,8 +616,7 @@ unset($auditUnit);
 
             // Status permanen di toolbar menggantikan toast autosave berulang.
         } catch (e) {
-            // Jangan hilangkan isian yang gagal dikirim. Perubahan berikutnya
-            // akan mencoba mengirim ulang bersama perubahan terbaru.
+            
             batch.forEach(function (item) {
                 const key = item.unit_id + ':' + item.field;
                 if (!pendingChanges.has(key)) pendingChanges.set(key, item);
