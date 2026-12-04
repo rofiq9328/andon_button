@@ -60,6 +60,44 @@
     .audit-table.audit-group-focus .audit-toggle { max-width:250px; }
     .audit-filter-empty { padding:1rem; color:var(--bs-secondary-color); text-align:center; font-size:.82rem; }
     .audit-card > .card-footer { padding:.55rem 1rem; font-size:.73rem; color:var(--bs-secondary-color); border-top:1px solid var(--bs-border-color); background:var(--bs-body-bg); }
+    /* Tampilan kartu khusus layar HP; tabel desktop tetap dipakai autosave. */
+    .audit-mobile { display:none; }
+    @media (max-width:767.98px) {
+        .app-content-header .container-fluid, .app-content .container-fluid { min-width:0; }
+        .audit-panel-top .audit-progress-meter { order:3; flex:0 0 100%; min-width:0; }
+        .audit-save-indicator { margin-left:auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+        .audit-panel-filters .audit-unit-search { flex:0 0 100%; min-width:0; }
+        .audit-panel-filters .audit-status-filter, .audit-panel-filters .audit-group-filter { flex:1 1 calc(50% - .35rem); min-width:0; }
+        .audit-panel-filters .audit-filter-count { width:100%; }
+        .audit-wrap, .audit-filter-empty { display:none !important; }
+        .audit-mobile { display:block; padding:.75rem; min-width:0; }
+        .audit-mobile-nav { display:flex; justify-content:space-between; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:.85rem; }
+        .audit-mobile-unit-title { font-size:1.15rem; font-weight:750; line-height:1.3; }
+        .audit-mobile-sub { font-size:.74rem; color:var(--bs-secondary-color); }
+        .audit-mobile-pager { display:flex; align-items:center; gap:.4rem; }
+        .audit-mobile-pager .btn { min-height:44px; font-size:.8rem; font-weight:650; }
+        .audit-mobile-group-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.7rem .8rem; background:var(--bs-tertiary-bg); border:1px solid var(--bs-border-color); border-radius:8px 8px 0 0; font-size:.84rem; font-weight:700; }
+        .audit-mobile-field-list { border:1px solid var(--bs-border-color); border-top:0; border-radius:0 0 8px 8px; overflow:hidden; }
+        .audit-mobile-field { padding:.8rem; background:var(--bs-body-bg); }
+        .audit-mobile-field + .audit-mobile-field { border-top:1px solid var(--bs-border-color); }
+        .audit-mobile-field-title { font-size:.86rem; font-weight:700; color:var(--bs-body-color); margin-bottom:.55rem; }
+        .audit-mobile-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+        .audit-mobile-options.is-optional { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .audit-mobile-option { width:100%; min-width:0; min-height:44px; padding:.5rem .3rem; border:1px solid var(--bs-border-color); border-radius:7px; background:var(--bs-body-bg); color:var(--bs-secondary-color); font-size:.79rem; line-height:1.15; font-weight:700; overflow-wrap:anywhere; touch-action:manipulation; }
+        .audit-mobile-option:focus-visible { outline:2px solid var(--bs-success); outline-offset:2px; }
+        .audit-mobile-option.is-selected[data-tone="ok"] { background:var(--bs-success-bg-subtle); border-color:var(--bs-success); color:var(--bs-success-text-emphasis); }
+        .audit-mobile-option.is-selected[data-tone="bad"] { background:var(--bs-danger-bg-subtle); border-color:var(--bs-danger); color:var(--bs-danger-text-emphasis); }
+        .audit-mobile-option.is-selected[data-tone="clear"] { background:var(--bs-tertiary-bg); border-color:var(--bs-secondary-color); color:var(--bs-body-color); }
+        .audit-mobile-option:disabled { cursor:default; opacity:.85; }
+        .audit-mobile-help { color:var(--bs-secondary-color); font-size:.73rem; line-height:1.4; padding:.75rem .15rem 0; }
+        .audit-mobile-empty { text-align:center; padding:1.5rem .5rem; color:var(--bs-secondary-color); font-size:.84rem; }
+    }
+    @media (max-width:380px) {
+        .audit-mobile-nav { align-items:stretch; }
+        .audit-mobile-pager { width:100%; }
+        .audit-mobile-pager .btn { flex:1 1 0; }
+        .audit-mobile-option { font-size:.74rem; }
+    }
     @media (min-width:1200px) { .audit-wrap { max-height:calc(100vh - 302px); min-height:280px; } .app-content-header { padding-top:.45rem; padding-bottom:.25rem; } }
     @media (max-width:767.98px) {
         .audit-panel-head { padding:.75rem; }
@@ -267,6 +305,36 @@ unset($auditUnit);
                 </div>
             </div>
             <div class="card-body p-0">
+                <!-- Form HP satu unit dan satu kelompok; data dan autosave tetap memakai tabel utama. -->
+                <div class="audit-mobile" id="audit-mobile-view">
+                    <div id="audit-mobile-empty" class="audit-mobile-empty d-none">Tidak ada unit yang cocok dengan filter.</div>
+                    <div id="audit-mobile-card" class="d-none">
+                        <div class="audit-mobile-nav">
+                            <div>
+                                <div class="audit-mobile-sub">UNIT PEMERIKSAAN</div>
+                                <div class="audit-mobile-unit-title">Unit <span id="audit-mobile-number">-</span></div>
+                                <div class="audit-mobile-sub" id="audit-mobile-position">-</div>
+                            </div>
+                            <div class="audit-mobile-pager" aria-label="Navigasi unit audit">
+                                <button id="audit-mobile-prev" type="button" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>Sebelumnya
+                                </button>
+                                <button id="audit-mobile-next" type="button" class="btn btn-outline-success btn-sm">
+                                    Berikutnya<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="audit-mobile-group-head">
+                            <span id="audit-mobile-group-title">Pemeriksaan</span>
+                            <span id="audit-mobile-group-count" class="audit-mobile-sub"></span>
+                        </div>
+                        <div id="audit-mobile-fields" class="audit-mobile-field-list"></div>
+                        <div class="audit-mobile-help">
+                            Pilih hasil pemeriksaan. Nilai yang berwarna adalah pilihan saat ini.
+                            Perubahan akan disimpan otomatis.
+                        </div>
+                    </div>
+                </div>
                 <div class="table-responsive audit-wrap">
                     <table class="table table-sm align-middle mb-0 audit-table">
                         <thead>
@@ -282,7 +350,7 @@ unset($auditUnit);
                             </tr>
                             <tr>
                                 <?php foreach ($flat as $key => $def): ?>
-                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>" data-audit-group="<?= esc($def['group']) ?>">
+                                    <th class="text-center col-label audit-column-header<?= $def['start'] ? ' grp-start' : '' ?><?= $def['grp'] % 2 ? ' grp-alt' : '' ?>" data-audit-group="<?= esc($def['group']) ?>" data-field="<?= esc($key) ?>">
                                         <div class="audit-column-title"><?= esc($def['label']) ?></div>
                                         <?php if ($editable && !in_array($key, ['perbaikan_rusak', 'ganti_baterai'], true)): ?>
                                             <div class="audit-column-actions">
