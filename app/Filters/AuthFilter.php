@@ -12,7 +12,7 @@ class AuthFilter implements FilterInterface
     {
         if (!session()->get('isLoggedIn')) {
             session()->setFlashdata('error', 'Silakan login terlebih dahulu.');
-            return redirect()->to('/login');
+            return redirect()->to(base_url('login'));
         }
     }
 

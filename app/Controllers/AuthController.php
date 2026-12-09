@@ -10,7 +10,7 @@ class AuthController extends BaseController
     {
         // Kalau sudah login, langsung lempar ke halaman utama
         if (session()->get('isLoggedIn')) {
-            return redirect()->to('/pendataan');
+            return redirect()->to(base_url('pendataan'));
         }
 
         return view('auth/login');
@@ -43,7 +43,7 @@ class AuthController extends BaseController
         // Akun hanya-Andon tidak dapat login ke Pendataan Barang.
         if (array_intersect($roles, ['admin', 'petugas_area', 'viewer']) === []) {
             session()->setFlashdata('error', 'Akun ini tidak memiliki akses ke Pendataan Barang.');
-            return redirect()->to('/login');
+            return redirect()->to(base_url('login'));
         }
 
         // Simpan data penting saja ke session, JANGAN simpan password
@@ -57,12 +57,12 @@ class AuthController extends BaseController
             'isLoggedIn' => true,
         ]);
 
-        return redirect()->to('/pendataan');
+        return redirect()->to(base_url('pendataan'));
     }
 
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('/login');
+        return redirect()->to(base_url('login'));
     }
 }
