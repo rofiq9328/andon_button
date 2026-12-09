@@ -10,7 +10,7 @@ class AuthController extends BaseController
     {
         // Kalau sudah login, langsung lempar ke halaman utama
         if (session()->get('isLoggedIn')) {
-            return redirect()->to('/andon');
+            return redirect()->to(base_url('andon'));
         }
 
         return view('auth/login');
@@ -43,7 +43,7 @@ class AuthController extends BaseController
         // Akun yang hanya memiliki akses Pendataan tidak masuk ke Andon.
         if (array_intersect($roles, ['admin', 'supervisor', 'user', 'pic_audit']) === []) {
             session()->setFlashdata('error', 'Akun ini tidak memiliki akses ke Andon Button.');
-            return redirect()->to('/login');
+            return redirect()->to(base_url('login'));
         }
 
         // Simpan data penting saja ke session, JANGAN simpan password
@@ -57,12 +57,12 @@ class AuthController extends BaseController
             'isLoggedIn' => true,
         ]);
 
-        return redirect()->to('/andon');
+        return redirect()->to(base_url('andon'));
     }
 
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('/login');
+        return redirect()->to(base_url('login'));
     }
 }
