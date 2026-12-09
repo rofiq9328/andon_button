@@ -4,7 +4,7 @@
 
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>ANDON BUTTON</title>
+  <title>PENDATAAN BARANG</title>
 
   <!--begin::Accessibility Meta Tags-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
@@ -13,9 +13,9 @@
   <!--end::Accessibility Meta Tags-->
 
   <!--begin::Primary Meta Tags-->
-  <meta name="title" content="Andon System" />
-  <meta name="author" content="Andon System" />
-  <meta name="description" content="Sistem monitoring dan manajemen Andon Button." />
+  <meta name="title" content="Pendataan Barang" />
+  <meta name="author" content="Pendataan Barang" />
+  <meta name="description" content="Sistem inventori dan pendataan barang per area." />
   <!--end::Primary Meta Tags-->
 
   <!--begin::Accessibility Features-->

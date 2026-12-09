@@ -4,7 +4,7 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>ANDON BUTTON</title>
+    <title>PENDATAAN BARANG</title>
 
     <!--begin::Accessibility Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
@@ -13,9 +13,9 @@
     <!--end::Accessibility Meta Tags-->
 
     <!--begin::Primary Meta Tags-->
-    <meta name="title" content="Login | ANDON BUTTON" />
-    <meta name="author" content="ANDON BUTTON" />
-    <meta name="description" content="Halaman login ANDON BUTTON" />
+    <meta name="title" content="Login | PENDATAAN BARANG" />
+    <meta name="author" content="PENDATAAN BARANG" />
+    <meta name="description" content="Halaman login PENDATAAN BARANG" />
     <!--end::Primary Meta Tags-->
 
     <!--begin::Accessibility Features-->
@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/dist/css/adminlte.css') ?>" />
     <!--end::Required Plugin(AdminLTE)-->
 
-    <!--begin::Tema warna success + logo, disesuaikan untuk Andon System-->
+    <!--begin::Tema warna success + logo, disesuaikan untuk Pendataan Barang-->
     <style>
         .login-logo-wrapper {
             text-align: center;
@@ -86,8 +86,8 @@
 <body class="login-page bg-body-secondary">
     <main class="login-box">
         <div class="login-logo-wrapper">
-            <img src="<?= base_url('assets/dist/assets/img/andonLogo1.png') ?>" alt="Andon System" class="login-logo-img" />
-            <a href="<?= base_url() ?>" class="login-logo-text">Andon Button</a>
+            <span class="login-logo-img d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success" style="font-size:4rem"><i class="bi bi-box-seam"></i></span>
+            <a href="<?= base_url() ?>" class="login-logo-text">Pendataan Barang</a>
         </div>
         <!-- /.login-logo-wrapper -->
         <div class="card">

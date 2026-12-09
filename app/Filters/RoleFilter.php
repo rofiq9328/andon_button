@@ -19,7 +19,7 @@ class RoleFilter implements FilterInterface
     {
         if (empty($arguments) || !Roles::hasAny($arguments)) {
             session()->setFlashdata('error', 'Anda tidak memiliki akses ke halaman tersebut.');
-            return redirect()->to('/andon');
+            return redirect()->to('/pendataan');
         }
     }
 

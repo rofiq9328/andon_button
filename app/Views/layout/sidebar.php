@@ -1,7 +1,7 @@
 <?php
 /**
  * Navigasi utama dikelompokkan berdasarkan 4 modul:
- * Andon, Audit Andon, Inventori Barang, dan Manajemen User.
+ * Inventori Barang dan Manajemen User.
  * Semua URL dan pembatasan role mengikuti Routes.php.
  */
 use App\Libraries\Roles;
@@ -23,19 +23,9 @@ $isPath = static function (string $path, bool $includeChildren = false) use ($cu
 };
 
 $isAdmin = Roles::has('admin');
-$canAudit = Roles::hasAny(['admin', 'pic_audit']);
 $canInventory = Roles::hasAny(['admin', 'petugas_area', 'viewer']);
 
-$andonDashboard = $currentPath === '' || $isPath('andon');
-$andonMaster = $isPath('andon/update-button', true);
-$andonOpen = $andonDashboard || $andonMaster;
 
-$auditIndex = $isPath('audit-andon') || ($isAdmin && $isPath('audit-andon/sesi', true));
-$auditForm = $isPath('audit-andon/isi', true) || $isPath('audit-andon/sesi', true);
-$auditAssignment = $isPath('audit-andon/penugasan', true);
-$auditMaster = $isPath('audit-andon/master-button', true);
-$auditExport = $isPath('audit-andon/export', true);
-$auditOpen = $isPath('audit-andon', true);
 
 $inventoryDashboard = $isPath('pendataan');
 $inventoryMaster = $isPath('pendataan/master', true);
@@ -55,79 +45,16 @@ $masterMenus = [
 ];
 ?>
 <div class="sidebar-brand">
-    <a href="<?= base_url('andon') ?>" class="brand-link">
-        <img src="<?= base_url('assets/dist/assets/img/logoAndon.png') ?>" alt="Andon Logo" class="brand-image opacity-75 shadow">
-        <span class="brand-text fw-light">ANDON</span>
+    <a href="<?= base_url('pendataan') ?>" class="brand-link">
+        <span class="brand-image d-inline-flex align-items-center justify-content-center" style="width:34px;font-size:1.35rem;color:#e7eee9"><i class="bi bi-box-seam"></i></span>
+        <span class="brand-text fw-light">PENDATAAN BARANG</span>
     </a>
 </div>
 
 <div class="sidebar-wrapper">
     <nav class="mt-2" aria-label="Navigasi utama">
         <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
-            <!-- 1. ANDON -->
-            <li class="nav-item <?= $andonOpen ? 'menu-open' : '' ?>" data-menu-id="andon">
-                <a href="#" class="nav-link <?= $andonOpen ? 'active' : '' ?>">
-                    <i class="nav-icon bi bi-broadcast-pin"></i>
-                    <p>Andon <i class="nav-arrow bi bi-chevron-right"></i></p>
-                </a>
-                <ul class="nav nav-treeview">
-                    <li class="nav-item">
-                        <a href="<?= base_url('andon') ?>" class="nav-link <?= $andonDashboard ? 'active is-current-page' : '' ?>" <?= $andonDashboard ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-speedometer2 sidebar-subicon"></i><p>Dashboard Andon</p>
-                        </a>
-                    </li>
-                    <?php if ($isAdmin): ?>
-                    <li class="nav-item">
-                        <a href="<?= base_url('andon/update-button') ?>" class="nav-link <?= $andonMaster ? 'active is-current-page' : '' ?>" <?= $andonMaster ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-upc-scan sidebar-subicon"></i><p>Master Button ID</p>
-                        </a>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-            </li>
-
-            <!-- 2. AUDIT ANDON -->
-            <?php if ($canAudit): ?>
-            <li class="nav-item <?= $auditOpen ? 'menu-open' : '' ?>" data-menu-id="audit">
-                <a href="#" class="nav-link <?= $auditOpen ? 'active' : '' ?>">
-                    <i class="nav-icon bi bi-clipboard-check"></i>
-                    <p>Audit Andon <i class="nav-arrow bi bi-chevron-right"></i></p>
-                </a>
-                <ul class="nav nav-treeview">
-                    <li class="nav-item">
-                        <a href="<?= base_url('audit-andon') ?>" class="nav-link <?= $auditIndex ? 'active is-current-page' : '' ?>" <?= $auditIndex ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-list-check sidebar-subicon"></i><p>Daftar Audit</p>
-                        </a>
-                    </li>
-                    <?php if (!$isAdmin): ?>
-                    <li class="nav-item">
-                        <a href="<?= base_url('audit-andon/isi') ?>" class="nav-link <?= $auditForm ? 'active is-current-page' : '' ?>" <?= $auditForm ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-pencil-square sidebar-subicon"></i><p>Form Input Audit</p>
-                        </a>
-                    </li>
-                    <?php endif; ?>
-                    <?php if ($isAdmin): ?>
-                    <li class="nav-item">
-                        <a href="<?= base_url('audit-andon/penugasan') ?>" class="nav-link <?= $auditAssignment ? 'active is-current-page' : '' ?>" <?= $auditAssignment ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-person-check sidebar-subicon"></i><p>Penugasan PIC</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('audit-andon/master-button') ?>" class="nav-link <?= $auditMaster ? 'active is-current-page' : '' ?>" <?= $auditMaster ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-sliders sidebar-subicon"></i><p>Master Unit Audit</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('audit-andon/export') ?>" class="nav-link <?= $auditExport ? 'active is-current-page' : '' ?>" <?= $auditExport ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-file-earmark-excel sidebar-subicon"></i><p>Export Hasil Audit</p>
-                        </a>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-            </li>
-            <?php endif; ?>
-
-            <!-- 3. INVENTORI BARANG -->
+            <!-- 1. INVENTORI BARANG -->
             <?php if ($canInventory): ?>
             <li class="nav-item <?= $inventoryOpen ? 'menu-open' : '' ?>" data-menu-id="inventori">
                 <a href="#" class="nav-link <?= $inventoryOpen ? 'active' : '' ?>">
@@ -174,7 +101,7 @@ $masterMenus = [
             </li>
             <?php endif; ?>
 
-            <!-- 4. MANAJEMEN USER -->
+            <!-- 2. MANAJEMEN USER -->
             <?php if ($isAdmin): ?>
             <li class="nav-item <?= $userOpen ? 'menu-open' : '' ?>" data-menu-id="user">
                 <a href="#" class="nav-link <?= $userOpen ? 'active' : '' ?>">
@@ -393,7 +320,7 @@ $masterMenus = [
 (function () {
     const nav = document.getElementById('navigation');
     if (!nav) return;
-    const storageKey = 'andon.sidebar.open.v1';
+    const storageKey = 'pendataan.sidebar.open.v1';
     const menuItems = Array.from(nav.querySelectorAll('li[data-menu-id]'));
     // Mark only real destination links as current pages (not their parent toggles).
     nav.querySelectorAll('a.nav-link.active').forEach(link => {
