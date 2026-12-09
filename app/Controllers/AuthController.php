@@ -40,6 +40,12 @@ class AuthController extends BaseController
             array_unshift($roles, $user['role']);
         }
 
+        // Akun yang hanya memiliki akses Pendataan tidak masuk ke Andon.
+        if (array_intersect($roles, ['admin', 'supervisor', 'user', 'pic_audit']) === []) {
+            session()->setFlashdata('error', 'Akun ini tidak memiliki akses ke Andon Button.');
+            return redirect()->to('/login');
+        }
+
         // Simpan data penting saja ke session, JANGAN simpan password
         session()->regenerate(); // cegah session fixation
         session()->set([

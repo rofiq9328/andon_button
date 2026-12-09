@@ -1,7 +1,7 @@
 <?php
 /**
  * Navigasi utama dikelompokkan berdasarkan 4 modul:
- * Andon, Audit Andon, Inventori Barang, dan Manajemen User.
+ * Andon, Audit Andon, dan Manajemen User.
  * Semua URL dan pembatasan role mengikuti Routes.php.
  */
 use App\Libraries\Roles;
@@ -24,7 +24,6 @@ $isPath = static function (string $path, bool $includeChildren = false) use ($cu
 
 $isAdmin = Roles::has('admin');
 $canAudit = Roles::hasAny(['admin', 'pic_audit']);
-$canInventory = Roles::hasAny(['admin', 'petugas_area', 'viewer']);
 
 $andonDashboard = $currentPath === '' || $isPath('andon');
 $andonMaster = $isPath('andon/update-button', true);
@@ -37,22 +36,8 @@ $auditMaster = $isPath('audit-andon/master-button', true);
 $auditExport = $isPath('audit-andon/export', true);
 $auditOpen = $isPath('audit-andon', true);
 
-$inventoryDashboard = $isPath('pendataan');
-$inventoryMaster = $isPath('pendataan/master', true);
-$inventoryTransaction = $isPath('pendataan/transaksi', true);
-$inventoryStock = $isPath('pendataan/saldo', true);
-$inventoryReport = $isPath('pendataan/laporan', true);
-$inventoryOpen = $isPath('pendataan', true);
 $userOpen = $isPath('users', true);
 
-$masterMenus = [
-    ['path' => 'pendataan/master/factory', 'label' => 'Factory', 'icon' => 'bi-building'],
-    ['path' => 'pendataan/master/area', 'label' => 'Area', 'icon' => 'bi-diagram-3'],
-    ['path' => 'pendataan/master/kategori', 'label' => 'Kategori Barang', 'icon' => 'bi-tags'],
-    ['path' => 'pendataan/master/satuan', 'label' => 'Satuan', 'icon' => 'bi-rulers'],
-    ['path' => 'pendataan/master/barang', 'label' => 'Barang', 'icon' => 'bi-box-seam'],
-    ['path' => 'pendataan/master/kebutuhan-area', 'label' => 'Kebutuhan Area', 'icon' => 'bi-clipboard-check'],
-];
 ?>
 <div class="sidebar-brand">
     <a href="<?= base_url('andon') ?>" class="brand-link">
@@ -127,54 +112,7 @@ $masterMenus = [
             </li>
             <?php endif; ?>
 
-            <!-- 3. INVENTORI BARANG -->
-            <?php if ($canInventory): ?>
-            <li class="nav-item <?= $inventoryOpen ? 'menu-open' : '' ?>" data-menu-id="inventori">
-                <a href="#" class="nav-link <?= $inventoryOpen ? 'active' : '' ?>">
-                    <i class="nav-icon bi bi-box-seam"></i>
-                    <p>Inventori Barang <i class="nav-arrow bi bi-chevron-right"></i></p>
-                </a>
-                <ul class="nav nav-treeview">
-                    <li class="nav-item">
-                        <a href="<?= base_url('pendataan') ?>" class="nav-link <?= $inventoryDashboard ? 'active is-current-page' : '' ?>" <?= $inventoryDashboard ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-grid sidebar-subicon"></i><p>Dashboard Inventori</p>
-                        </a>
-                    </li>
-                    <li class="nav-item <?= $inventoryMaster ? 'menu-open' : '' ?>" data-menu-id="master-inventori">
-                        <a href="#" class="nav-link <?= $inventoryMaster ? 'active' : '' ?>">
-                            <i class="nav-icon bi bi-database sidebar-subicon"></i>
-                            <p>Master Data <i class="nav-arrow bi bi-chevron-right"></i></p>
-                        </a>
-                        <ul class="nav nav-treeview">
-                            <?php foreach ($masterMenus as $menu): ?>
-                            <li class="nav-item">
-                                <a href="<?= base_url($menu['path']) ?>" class="nav-link <?= $isPath($menu['path'], true) ? 'active is-current-page' : '' ?>" <?= $isPath($menu['path'], true) ? 'aria-current="page"' : '' ?>>
-                                    <i class="nav-icon bi <?= esc($menu['icon']) ?> sidebar-subicon"></i><p><?= esc($menu['label']) ?></p>
-                                </a>
-                            </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('pendataan/transaksi') ?>" class="nav-link <?= $inventoryTransaction ? 'active is-current-page' : '' ?>" <?= $inventoryTransaction ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-arrow-left-right sidebar-subicon"></i><p>Transaksi Barang</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('pendataan/saldo') ?>" class="nav-link <?= $inventoryStock ? 'active is-current-page' : '' ?>" <?= $inventoryStock ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-boxes sidebar-subicon"></i><p>Stok Barang</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= base_url('pendataan/laporan') ?>" class="nav-link <?= $inventoryReport ? 'active is-current-page' : '' ?>" <?= $inventoryReport ? 'aria-current="page"' : '' ?>>
-                            <i class="nav-icon bi bi-bar-chart sidebar-subicon"></i><p>Laporan Inventori</p>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <?php endif; ?>
-
-            <!-- 4. MANAJEMEN USER -->
+            <!-- 3. MANAJEMEN USER -->
             <?php if ($isAdmin): ?>
             <li class="nav-item <?= $userOpen ? 'menu-open' : '' ?>" data-menu-id="user">
                 <a href="#" class="nav-link <?= $userOpen ? 'active' : '' ?>">

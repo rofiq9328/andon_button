@@ -6,16 +6,13 @@ use CodeIgniter\Model;
 
 class UserRoleModel extends Model
 {
-    public const ALL_ROLES = ['admin', 'supervisor', 'user', 'pic_audit', 'petugas_area', 'verifikator', 'viewer'];
+    public const ALL_ROLES = ['admin', 'supervisor', 'user', 'pic_audit'];
 
     public const LABELS = [
-        'admin'        => 'Admin',
-        'supervisor'   => 'Supervisor',
-        'user'         => 'IE',
-        'pic_audit'    => 'IE Line',
-        'petugas_area' => 'Petugas Area (Pendataan)',
-        'verifikator'  => 'Verifikator (Pendataan)',
-        'viewer'       => 'Viewer (Pendataan)',
+        'admin'      => 'Admin',
+        'supervisor' => 'Supervisor',
+        'user'       => 'IE',
+        'pic_audit'  => 'IE Line',
     ];
 
     protected $table         = 'user_roles';
