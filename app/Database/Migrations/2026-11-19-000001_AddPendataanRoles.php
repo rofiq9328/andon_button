@@ -11,7 +11,7 @@ class AddPendataanRoles extends Migration
         $this->forge->modifyColumn('users', [
             'role' => [
                 'type'       => 'ENUM',
-                'constraint' => ['admin', 'supervisor', 'user', 'pic_audit', 'petugas_area', 'verifikator', 'viewer'],
+                'constraint' => ['admin', 'supervisor', 'user', 'petugas_area', 'verifikator', 'viewer'],
                 'default'    => 'user',
             ],
         ]);
@@ -26,7 +26,7 @@ class AddPendataanRoles extends Migration
         $this->forge->modifyColumn('users', [
             'role' => [
                 'type'       => 'ENUM',
-                'constraint' => ['admin', 'supervisor', 'user', 'pic_audit'],
+                'constraint' => ['admin', 'supervisor', 'user'],
                 'default'    => 'user',
             ],
         ]);

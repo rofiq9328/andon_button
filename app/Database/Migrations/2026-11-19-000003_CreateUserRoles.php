@@ -22,7 +22,7 @@ class CreateUserRoles extends Migration
             ],
             'role' => [
                 'type'       => 'ENUM',
-                'constraint' => ['admin', 'supervisor', 'user', 'pic_audit', 'petugas_area', 'verifikator', 'viewer'],
+                'constraint' => ['admin', 'supervisor', 'user', 'petugas_area', 'verifikator', 'viewer'],
             ],
             'created_at' => [
                 'type' => 'DATETIME',
