@@ -47,7 +47,7 @@ $masterMenus = [
 <div class="sidebar-brand">
     <a href="<?= base_url('pendataan') ?>" class="brand-link">
         <span class="brand-image d-inline-flex align-items-center justify-content-center" style="width:34px;font-size:1.35rem;color:#e7eee9"><i class="bi bi-box-seam"></i></span>
-        <span class="brand-text fw-light">PENDATAAN BARANG</span>
+        <span class="brand-text fw-light">NOS INVENTORY</span>
     </a>
 </div>
 

@@ -4,7 +4,7 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>PENDATAAN BARANG</title>
+    <title>NOS INVENTORY</title>
 
     <!--begin::Accessibility Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
@@ -13,9 +13,9 @@
     <!--end::Accessibility Meta Tags-->
 
     <!--begin::Primary Meta Tags-->
-    <meta name="title" content="Login | PENDATAAN BARANG" />
-    <meta name="author" content="PENDATAAN BARANG" />
-    <meta name="description" content="Halaman login PENDATAAN BARANG" />
+    <meta name="title" content="Login | NOS INVENTORY" />
+    <meta name="author" content="NOS INVENTORY" />
+    <meta name="description" content="Halaman login NOS INVENTORY" />
     <!--end::Primary Meta Tags-->
 
     <!--begin::Accessibility Features-->
@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/dist/css/adminlte.css') ?>" />
     <!--end::Required Plugin(AdminLTE)-->
 
-    <!--begin::Tema warna success + logo, disesuaikan untuk Pendataan Barang-->
+    <!--begin::Tema warna success + logo, disesuaikan untuk NOS Inventory-->
     <style>
         .login-logo-wrapper {
             text-align: center;
@@ -87,7 +87,7 @@
     <main class="login-box">
         <div class="login-logo-wrapper">
             <span class="login-logo-img d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success" style="font-size:4rem"><i class="bi bi-box-seam"></i></span>
-            <a href="<?= base_url() ?>" class="login-logo-text">Pendataan Barang</a>
+            <a href="<?= base_url() ?>" class="login-logo-text">NOS Inventory</a>
         </div>
         <!-- /.login-logo-wrapper -->
         <div class="card">

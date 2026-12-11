@@ -4,7 +4,7 @@
 
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>PENDATAAN BARANG</title>
+  <title>NOS INVENTORY</title>
 
   <!--begin::Accessibility Meta Tags-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
@@ -13,8 +13,8 @@
   <!--end::Accessibility Meta Tags-->
 
   <!--begin::Primary Meta Tags-->
-  <meta name="title" content="Pendataan Barang" />
-  <meta name="author" content="Pendataan Barang" />
+  <meta name="title" content="NOS Inventory" />
+  <meta name="author" content="NOS Inventory" />
   <meta name="description" content="Sistem inventori dan pendataan barang per area." />
   <!--end::Primary Meta Tags-->
 
